@@ -143,7 +143,7 @@ export default function Header() {
             <div className="flex items-center gap-3">
               <Link href="/" className="shrink-0">
                 <Image
-                  src="/Images/IMG_20260530_110018_526.png.jpg"
+                  src="/Images/IMG_20260530_110018_526.png"
                   alt="لوگو"
                   width={220}
                   height={50}
