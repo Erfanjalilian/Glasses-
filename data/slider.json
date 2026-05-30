@@ -1,0 +1,22 @@
+[
+	{
+		"id": "slide-1",
+		"image": "/Sliders/IMG_20260530_130803_602.jpg",
+		"link": "/"
+	},
+	{
+		"id": "slide-2",
+		"image": "/Sliders/IMG_20260530_130803_749.jpg",
+		"link": "/products"
+	},
+	{
+		"id": "slide-3",
+		"image": "/Sliders/IMG_20260530_130803_837.jpg",
+		"link": "/contact"
+	},
+	{
+		"id": "slide-4",
+		"image": "/Sliders/IMG_20260530_130804_178.jpg",
+		"link": "/about"
+	}
+]

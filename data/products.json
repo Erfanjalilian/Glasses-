@@ -1,0 +1,22 @@
+[
+  {
+    "id": "1",
+    "title": "Ray-Ban Classic Aviator",
+    "category": "women",
+    "brand": "Ray-Ban",
+    "price": 250000,
+    "discountPercent": 10,
+    "finalPrice": 225000,
+    "imageUrl": "/Images/rayban-women-1.jpg"
+  },
+  {
+    "id": "2",
+    "title": "Oakley Men’s Sport",
+    "category": "men",
+    "brand": "Oakley",
+    "price": 300000,
+    "discountPercent": 20,
+    "finalPrice": 240000,
+    "imageUrl": "/Images/oakley-men-1.jpg"
+  }
+]
