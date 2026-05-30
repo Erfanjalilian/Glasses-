@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useCart } from "@/app/context/CartContext";
 
 import products from "@/data/products.json";
 
@@ -26,6 +27,7 @@ const categoryLabels: Record<MobileCategory, string> = {
 };
 
 export default function Header() {
+  const { getTotalItems, isLoaded } = useCart();
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [activeMobileCategory, setActiveMobileCategory] = useState<MobileCategory>("men");
@@ -47,15 +49,17 @@ export default function Header() {
     };
   }, []);
 
+  const totalItems = isLoaded ? getTotalItems() : 0;
+
   return (
     <header dir="rtl" className="relative w-full bg-white border-b border-gray-200">
       {/* Mobile Top Bar */}
       <div className="fixed inset-x-0 top-0 z-50 border-b border-gray-200 bg-white lg:hidden">
         <div className="mx-auto flex h-14 items-center justify-between px-4">
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              className="rounded-full border border-gray-200 bg-white p-2 text-gray-600 transition hover:bg-gray-50"
+            <Link
+              href="/cart"
+              className="relative rounded-full border border-gray-200 bg-white p-2 text-gray-600 transition hover:bg-gray-50"
               aria-label="سبد خرید"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -63,7 +67,12 @@ export default function Header() {
                 <circle cx="9" cy="20" r="1" />
                 <circle cx="19" cy="20" r="1" />
               </svg>
-            </button>
+              {totalItems > 0 && (
+                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full min-w-[16px] h-4 flex items-center justify-center px-1">
+                  {totalItems > 99 ? '99+' : totalItems}
+                </span>
+              )}
+            </Link>
             <button
               type="button"
               className="rounded-full border border-gray-200 bg-white p-2 text-gray-600 transition hover:bg-gray-50"
@@ -142,9 +151,9 @@ export default function Header() {
                   className="h-auto w-40 md:w-20"
                 />
               </Link>
-              <button
-                type="button"
-                className="rounded-full border border-gray-200 bg-white p-2 text-gray-600 transition hover:bg-gray-50"
+              <Link
+                href="/cart"
+                className="relative rounded-full border border-gray-200 bg-white p-2 text-gray-600 transition hover:bg-gray-50"
                 aria-label="سبد خرید"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -152,7 +161,12 @@ export default function Header() {
                   <circle cx="9" cy="20" r="1" />
                   <circle cx="19" cy="20" r="1" />
                 </svg>
-              </button>
+                {totalItems > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full min-w-[16px] h-4 flex items-center justify-center px-1">
+                    {totalItems > 99 ? '99+' : totalItems}
+                  </span>
+                )}
+              </Link>
               <button
                 type="button"
                 className="rounded-full border border-gray-200 bg-white p-2 text-gray-600 transition hover:bg-gray-50"
@@ -326,12 +340,19 @@ export default function Header() {
             دسته‌ها
           </button>
 
-          <Link href="/cart" className="flex flex-1 flex-col items-center justify-center text-sm text-gray-700 transition hover:text-cyan-700">
-            <svg xmlns="http://www.w3.org/2000/svg" className="mb-1 h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M6 6h15l-1.5 9h-12z" />
-              <circle cx="9" cy="20" r="1" />
-              <circle cx="19" cy="20" r="1" />
-            </svg>
+          <Link href="/cart" className="relative flex flex-1 flex-col items-center justify-center text-sm text-gray-700 transition hover:text-cyan-700">
+            <div className="relative">
+              <svg xmlns="http://www.w3.org/2000/svg" className="mb-1 h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M6 6h15l-1.5 9h-12z" />
+                <circle cx="9" cy="20" r="1" />
+                <circle cx="19" cy="20" r="1" />
+              </svg>
+              {totalItems > 0 && (
+                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full min-w-[16px] h-4 flex items-center justify-center px-1">
+                  {totalItems > 99 ? '99+' : totalItems}
+                </span>
+              )}
+            </div>
             سبد خرید
           </Link>
         </div>
