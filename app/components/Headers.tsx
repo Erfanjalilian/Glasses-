@@ -87,7 +87,7 @@ export default function Header() {
 
           <Link href="/" className="shrink-0">
             <Image
-              src="/Images/IMG_20260530_110018_526.png.jpg"
+              src="/Images/IMG_20260530_110018_526.png"
               alt="لوگو"
               width={120}
               height={40}
