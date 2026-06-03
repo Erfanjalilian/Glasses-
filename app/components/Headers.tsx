@@ -62,6 +62,8 @@ export default function Header() {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [activeMobileCategory, setActiveMobileCategory] = useState<string>("");
+  const [mobileHeaderHeight, setMobileHeaderHeight] = useState<number>(56);
+  const mobileHeaderRef = useRef<HTMLDivElement | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -85,6 +87,22 @@ export default function Header() {
       closeTimerRef.current = null;
     }, 150);
   };
+
+  const updateMobileHeaderHeight = () => {
+    if (mobileHeaderRef.current) {
+      setMobileHeaderHeight(mobileHeaderRef.current.offsetHeight);
+    }
+  };
+
+  useEffect(() => {
+    updateMobileHeaderHeight();
+  }, [mobileSearchOpen]);
+
+  useEffect(() => {
+    updateMobileHeaderHeight();
+    window.addEventListener("resize", updateMobileHeaderHeight);
+    return () => window.removeEventListener("resize", updateMobileHeaderHeight);
+  }, []);
 
   // Fetch products from your API
   useEffect(() => {
@@ -249,7 +267,7 @@ export default function Header() {
   return (
     <header dir="rtl" className="relative w-full bg-white border-b border-gray-200">
       {/* Mobile Top Bar */}
-      <div className="fixed inset-x-0 top-0 z-50 border-b border-gray-200 bg-white lg:hidden">
+      <div ref={mobileHeaderRef} className="fixed inset-x-0 top-0 z-50 border-b border-gray-200 bg-white lg:hidden">
         <div className="mx-auto flex h-14 items-center justify-between px-4">
           <div className="flex items-center gap-3">
             <Link
@@ -368,7 +386,10 @@ export default function Header() {
       </div>
 
       {/* Spacer for fixed mobile top bar */}
-      <div className="h-14 lg:hidden" />
+      <div
+        className="lg:hidden"
+        style={{ height: `${mobileHeaderHeight}px` }}
+      />
 
       {/* Desktop Header Content */}
       <div className="hidden lg:block">
