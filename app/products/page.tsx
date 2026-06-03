@@ -1,4 +1,11 @@
-import { readProducts, type Product } from "../api/products/products-data";
+import {
+  readProducts,
+  type Product,
+  getProductBrand,
+  getProductCategoryTitle,
+  getProductImage,
+  hasDiscount,
+} from "../api/products/products-data";
 import Image from "next/image";
 import Link from "next/link";
 import FilterSidebar from "./FilterSidebar";
@@ -12,13 +19,6 @@ type Props = {
 function formatPrice(value: number) {
   return value.toLocaleString("fa-IR");
 }
-
-// Persian category labels
-const categoryLabels: Record<string, string> = {
-  men: "عینک مردانه",
-  women: "عینک زنانه",
-  kids: "عینک کودک",
-};
 
 export default async function Page({ searchParams }: Props) {
   // Await the searchParams Promise (Next.js 15+ requirement)
@@ -37,26 +37,38 @@ export default async function Page({ searchParams }: Props) {
       : params.brand
     : undefined;
 
-  // Read products
-  const allProducts = (await readProducts()) as Product[];
+  const allProducts = await readProducts();
 
-  // Get unique categories and brands for sidebar
-  const categories = Array.from(new Set(allProducts.map((p) => p.category)));
-  const brands = Array.from(new Set(allProducts.map((p) => p.brand))).sort();
+  const categories = Array.from(
+    new Set(
+      allProducts
+        .map((product) => getProductCategoryTitle(product))
+        .filter((title) => title.length > 0)
+    )
+  );
 
-  // Apply filters SERVER-SIDE
+  const brands = Array.from(
+    new Set(
+      allProducts
+        .map((product) => getProductBrand(product))
+        .filter((brand) => brand.length > 0)
+    )
+  ).sort();
+
   let products = allProducts;
-  
   if (categoryParam) {
-    products = products.filter((p) => p.category === categoryParam);
+    products = products.filter(
+      (product) => getProductCategoryTitle(product) === categoryParam
+    );
   }
-  
   if (brandParam) {
-    products = products.filter((p) => p.brand.toLowerCase() === brandParam.toLowerCase());
+    products = products.filter(
+      (product) =>
+        getProductBrand(product).toLowerCase() === brandParam.toLowerCase()
+    );
   }
 
-  // Get active filter labels for display
-  const activeCategoryLabel = categoryParam ? categoryLabels[categoryParam] : null;
+  const activeCategoryLabel = categoryParam || null;
   const activeBrand = brandParam || null;
   const hasActiveFilters = !!(categoryParam || brandParam);
 
@@ -108,14 +120,14 @@ export default async function Page({ searchParams }: Props) {
                 {products.length} محصول یافت شد
               </p>
               <div className="flex items-center gap-4">
-                {categoryParam && (
+                {activeCategoryLabel && (
                   <p className="text-teal-700 text-sm hidden lg:block">
-                    {categoryLabels[categoryParam]}
+                    {activeCategoryLabel}
                   </p>
                 )}
                 {hasActiveFilters && (
-                  <Link 
-                    href="/products" 
+                  <Link
+                    href="/products"
                     className="text-red-500 hover:text-red-700 text-xs font-medium hidden lg:inline"
                   >
                     حذف همه فیلترها
@@ -132,14 +144,17 @@ export default async function Page({ searchParams }: Props) {
                     <article className="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer group">
                       <div className="relative aspect-square bg-gray-100">
                         <Image
-                          src={product.imageUrl || "/Images/product-placeholder.jpg"}
+                          src={getProductImage(product)}
                           alt={product.title}
                           fill
                           className="object-cover group-hover:scale-105 transition-transform duration-300"
                         />
-                        {product.discountPercent > 0 && (
+                        {hasDiscount(product) && (
                           <div className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">
-                            {product.discountPercent}٪ تخفیف
+                            {Math.round(
+                              ((product.primary_price - product.price) / product.primary_price) * 100
+                            )}
+                            ٪ تخفیف
                           </div>
                         )}
                       </div>
@@ -147,15 +162,15 @@ export default async function Page({ searchParams }: Props) {
                         <h3 className="text-sm md:text-base font-semibold text-gray-800 line-clamp-2">
                           {product.title}
                         </h3>
-                        <p className="text-xs text-gray-500 mt-1">{product.brand}</p>
+                        <p className="text-xs text-gray-500 mt-1">{getProductBrand(product)}</p>
                         <div className="mt-2 flex items-center gap-2 flex-wrap">
-                          {product.discountPercent > 0 ? (
+                          {hasDiscount(product) ? (
                             <>
                               <span className="text-teal-700 font-bold text-sm md:text-base">
-                                {formatPrice(product.finalPrice)} تومان
+                                {formatPrice(product.price)} تومان
                               </span>
                               <span className="text-gray-400 text-xs line-through">
-                                {formatPrice(product.price)} تومان
+                                {formatPrice(product.primary_price)} تومان
                               </span>
                             </>
                           ) : (

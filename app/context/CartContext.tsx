@@ -11,12 +11,12 @@ export type CartItem = {
 type CartContextType = {
   items: CartItem[];
   addToCart: (product: Product, quantity: number) => void;
-  removeFromCart: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
+  removeFromCart: (productId: number) => void;
+  updateQuantity: (productId: number, quantity: number) => void;
   clearCart: () => void;
   getTotalItems: () => number;
   getTotalPrice: () => number;
-  isInCart: (productId: string) => boolean;
+  isInCart: (productId: number) => boolean;
   isLoaded: boolean;
 };
 
@@ -67,13 +67,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
-  const removeFromCart = (productId: string) => {
+  const removeFromCart = (productId: number) => {
     setItems((currentItems) =>
       currentItems.filter((item) => item.product.id !== productId)
     );
   };
 
-  const updateQuantity = (productId: string, quantity: number) => {
+  const updateQuantity = (productId: number, quantity: number) => {
     if (quantity <= 0) {
       removeFromCart(productId);
       return;
@@ -96,12 +96,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const getTotalPrice = () => {
     return items.reduce(
-      (total, item) => total + item.product.finalPrice * item.quantity,
+      (total, item) => total + item.product.price * item.quantity,
       0
     );
   };
 
-  const isInCart = (productId: string) => {
+  const isInCart = (productId: number) => {
     return items.some((item) => item.product.id === productId);
   };
 

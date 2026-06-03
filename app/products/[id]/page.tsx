@@ -2,7 +2,14 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import ProductActions from "./ProductActions";
-import { readProducts, type Product } from "@/app/api/products/products-data";
+import {
+  readProducts,
+  type Product,
+  getProductBrand,
+  getProductCategoryTitle,
+  getProductImage,
+  hasDiscount,
+} from "@/app/api/products/products-data";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -16,21 +23,24 @@ function formatPrice(value: number) {
 export default async function ProductDetailPage({ params }: Props) {
   const { id } = await params;
   
-  // Read all products directly
   const allProducts = await readProducts();
-  const product = allProducts.find((p) => p.id === id);
-  
+  const product = allProducts.find((p) => String(p.id) === id);
+
   if (!product) {
     notFound();
   }
-  
-  // Get related products (same category, exclude current)
+
+  const productBrand = getProductBrand(product);
   const relatedProducts = allProducts
-    .filter((p) => p.category === product.category && p.id !== product.id)
+    .filter(
+      (p) =>
+        getProductCategoryTitle(p) === getProductCategoryTitle(product) &&
+        p.id !== product.id
+    )
     .slice(0, 4);
-  
-  const savings = product.discountPercent > 0 
-    ? product.price - product.finalPrice 
+
+  const savings = hasDiscount(product)
+    ? product.primary_price - product.price
     : 0;
 
   return (
@@ -66,16 +76,19 @@ export default async function ProductDetailPage({ params }: Props) {
             <div className="space-y-4">
               <div className="relative aspect-square bg-gray-100 rounded-2xl overflow-hidden">
                 <Image
-                  src={product.imageUrl || "/Images/product-placeholder.jpg"}
+                  src={getProductImage(product)}
                   alt={product.title}
                   fill
                   className="object-cover"
                   priority
                   sizes="(max-width: 768px) 100vw, 50vw"
                 />
-                {product.discountPercent > 0 && (
+                {hasDiscount(product) && (
                   <div className="absolute top-4 right-4 bg-red-500 text-white text-sm font-bold px-3 py-1.5 rounded-full">
-                    {product.discountPercent}٪ تخفیف
+                    {Math.round(
+                      ((product.primary_price - product.price) / product.primary_price) * 100
+                    )}
+                    ٪ تخفیف
                   </div>
                 )}
               </div>
@@ -84,14 +97,16 @@ export default async function ProductDetailPage({ params }: Props) {
             {/* Product Info Section */}
             <div className="space-y-6">
               {/* Brand */}
-              <div>
-                <Link 
-                  href={`/products?brand=${encodeURIComponent(product.brand)}`}
-                  className="inline-block text-teal-600 hover:text-teal-700 font-medium text-sm bg-teal-50 px-3 py-1 rounded-full"
-                >
-                  {product.brand}
-                </Link>
-              </div>
+              {productBrand ? (
+                <div>
+                  <Link
+                    href={`/products?brand=${encodeURIComponent(productBrand)}`}
+                    className="inline-block text-teal-600 hover:text-teal-700 font-medium text-sm bg-teal-50 px-3 py-1 rounded-full"
+                  >
+                    {productBrand}
+                  </Link>
+                </div>
+              ) : null}
 
               {/* Title */}
               <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
@@ -100,14 +115,14 @@ export default async function ProductDetailPage({ params }: Props) {
 
               {/* Price Section */}
               <div className="border-t border-b border-gray-100 py-4">
-                {product.discountPercent > 0 ? (
+                {hasDiscount(product) ? (
                   <div className="space-y-2">
                     <div className="flex items-center gap-3 flex-wrap">
                       <span className="text-3xl font-bold text-teal-600">
-                        {formatPrice(product.finalPrice)} تومان
+                        {formatPrice(product.price)} تومان
                       </span>
                       <span className="text-lg text-gray-400 line-through">
-                        {formatPrice(product.price)} تومان
+                        {formatPrice(product.primary_price)} تومان
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -175,7 +190,7 @@ export default async function ProductDetailPage({ params }: Props) {
               این محصول با دقت بالا و استفاده از بهترین مواد اولیه ساخته شده است.
             </p>
             <p>
-              فریم این عینک از جنس {product.brand} با کیفیت بالا ساخته شده که هم سبک است و هم مقاوم.
+              فریم این عینک از جنس {productBrand || "این برند"} با کیفیت بالا ساخته شده که هم سبک است و هم مقاوم.
               عدسی‌های آن نیز دارای پوشش ضد خش و محافظت در برابر اشعه‌های مضر UV می‌باشند.
             </p>
             <p>
@@ -194,14 +209,16 @@ export default async function ProductDetailPage({ params }: Props) {
                   <article className="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 group">
                     <div className="relative aspect-square bg-gray-100">
                       <Image
-                        src={relatedProduct.imageUrl || "/Images/product-placeholder.jpg"}
+                        src={getProductImage(relatedProduct)}
                         alt={relatedProduct.title}
                         fill
                         className="object-cover group-hover:scale-105 transition-transform duration-300"
                       />
-                      {relatedProduct.discountPercent > 0 && (
+                      {hasDiscount(relatedProduct) && (
                         <div className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">
-                          {relatedProduct.discountPercent}٪
+                          {Math.round(
+                            ((relatedProduct.primary_price - relatedProduct.price) / relatedProduct.primary_price) * 100
+                          )}%
                         </div>
                       )}
                     </div>
@@ -210,13 +227,13 @@ export default async function ProductDetailPage({ params }: Props) {
                         {relatedProduct.title}
                       </h3>
                       <div className="mt-2">
-                        {relatedProduct.discountPercent > 0 ? (
+                        {hasDiscount(relatedProduct) ? (
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="text-teal-700 font-bold text-sm">
-                              {formatPrice(relatedProduct.finalPrice)} تومان
+                              {formatPrice(relatedProduct.price)} تومان
                             </span>
                             <span className="text-gray-400 text-xs line-through">
-                              {formatPrice(relatedProduct.price)}
+                              {formatPrice(relatedProduct.primary_price)}
                             </span>
                           </div>
                         ) : (

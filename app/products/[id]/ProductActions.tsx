@@ -47,7 +47,7 @@ export default function ProductActions({ product }: Props) {
     router.push("/cart");
   };
 
-  const totalPrice = product.finalPrice * quantity;
+  const totalPrice = product.price * quantity;
   const alreadyInCart = isInCart(product.id);
 
   return (

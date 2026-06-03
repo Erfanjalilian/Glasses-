@@ -13,7 +13,7 @@ export default function CartPage() {
   const router = useRouter();
   const { items, removeFromCart, updateQuantity, clearCart, getTotalPrice, getTotalItems } = useCart();
 
-  const handleQuantityChange = (productId: string, newQuantity: number) => {
+  const handleQuantityChange = (productId: number, newQuantity: number) => {
     if (newQuantity < 1) {
       removeFromCart(productId);
     } else {
@@ -90,14 +90,14 @@ export default function CartPage() {
                   <Link href={`/products/${product.id}`} className="sm:w-32 md:w-40">
                     <div className="relative aspect-square bg-gray-100 rounded-xl overflow-hidden">
                       <Image
-                        src={product.imageUrl || "/Images/product-placeholder.jpg"}
+                        src={product.photo?.md || product.photo?.original || "/Images/product-placeholder.jpg"}
                         alt={product.title}
                         fill
                         className="object-cover"
                       />
-                      {product.discountPercent > 0 && (
+                      {product.price < product.primary_price && (
                         <div className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">
-                          {product.discountPercent}٪
+                          {Math.round(((product.primary_price - product.price) / product.primary_price) * 100)}٪
                         </div>
                       )}
                     </div>
@@ -111,19 +111,19 @@ export default function CartPage() {
                           {product.title}
                         </h3>
                       </Link>
-                      <p className="text-sm text-gray-500 mt-1">{product.brand}</p>
+                      <p className="text-sm text-gray-500 mt-1">{product.vendor?.title || ""}</p>
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       {/* Price */}
                       <div>
-                        {product.discountPercent > 0 ? (
+                        {product.price < product.primary_price ? (
                           <div className="space-y-1">
                             <span className="text-xl font-bold text-teal-600">
-                              {formatPrice(product.finalPrice)} تومان
+                              {formatPrice(product.price)} تومان
                             </span>
                             <span className="text-sm text-gray-400 line-through mr-2">
-                              {formatPrice(product.price)} تومان
+                              {formatPrice(product.primary_price)} تومان
                             </span>
                           </div>
                         ) : (
@@ -164,7 +164,7 @@ export default function CartPage() {
                       <div className="text-right sm:text-left">
                         <p className="text-sm text-gray-500">قیمت کل:</p>
                         <p className="text-lg font-bold text-gray-900">
-                          {formatPrice(product.finalPrice * quantity)} تومان
+                          {formatPrice(product.price * quantity)} تومان
                         </p>
                       </div>
 

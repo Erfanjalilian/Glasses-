@@ -1,7 +1,20 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "statics.basalam.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "statics-bk0.basalam.com",
+        pathname: "/**",
+      },
+    ],
+  },
 };
 
 export default nextConfig;
