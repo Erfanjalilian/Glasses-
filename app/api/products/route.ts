@@ -304,17 +304,6 @@ export async function GET(request: Request) {
   );
 }
 
-export async function GET_BY_ID(request: Request, { params }: { params: { id: string } }) {
-  const products = readProducts();
-  const product = products.find((p) => p.id === parseInt(params.id));
-
-  if (!product) {
-    return NextResponse.json({ error: "Product not found" }, { status: 404 });
-  }
-
-  return NextResponse.json(product, { status: 200 });
-}
-
 export async function POST(request: Request) {
   let body: unknown;
 
@@ -430,45 +419,4 @@ export async function POST(request: Request) {
   return NextResponse.json(newProduct, { status: 201 });
 }
 
-export async function PUT(request: Request, { params }: { params: { id: string } }) {
-  const products = readProducts();
-  const productIndex = products.findIndex((p) => p.id === parseInt(params.id));
 
-  if (productIndex === -1) {
-    return NextResponse.json({ error: "Product not found" }, { status: 404 });
-  }
-
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Request body must be valid JSON" }, { status: 400 });
-  }
-
-  const payload = body as Partial<Product>;
-  const updatedProduct = {
-    ...products[productIndex],
-    ...payload,
-    updated_at: new Date().toISOString(),
-  };
-
-  products[productIndex] = updatedProduct;
-  writeProducts(products);
-
-  return NextResponse.json(updatedProduct, { status: 200 });
-}
-
-export async function DELETE(request: Request, { params }: { params: { id: string } }) {
-  const products = readProducts();
-  const productIndex = products.findIndex((p) => p.id === parseInt(params.id));
-
-  if (productIndex === -1) {
-    return NextResponse.json({ error: "Product not found" }, { status: 404 });
-  }
-
-  const deletedProduct = products[productIndex];
-  products.splice(productIndex, 1);
-  writeProducts(products);
-
-  return NextResponse.json({ message: "Product deleted successfully", product: deletedProduct }, { status: 200 });
-}
