@@ -30,13 +30,16 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <meta name="enamad" content="32507800" />
+      </head>
       <body className="min-h-full flex flex-col lg:pt-0 lg:pb-0 pt-14 pb-16">
         <CartProvider>
-        <Headers />
-        {children}
-        <Footer />
+          <Headers />
+          {children}
+          <Footer />
         </CartProvider>
-        </body>
+      </body>
     </html>
   );
 }
