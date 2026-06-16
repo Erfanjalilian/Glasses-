@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 
 export default function Footer() {
@@ -20,16 +19,24 @@ export default function Footer() {
             <h3 className="text-lg font-bold mb-4">لینک های سریع</h3>
             <ul className="text-gray-400 text-sm space-y-2">
               <li>
-                <Link href="/" className="hover:text-white transition">صفحه اصلی</Link>
+                <Link href="/" className="hover:text-white transition">
+                  صفحه اصلی
+                </Link>
               </li>
               <li>
-                <Link href="/products" className="hover:text-white transition">محصولات</Link>
+                <Link href="/products" className="hover:text-white transition">
+                  محصولات
+                </Link>
               </li>
               <li>
-                <Link href="/about" className="hover:text-white transition">درباره</Link>
+                <Link href="/about" className="hover:text-white transition">
+                  درباره
+                </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-white transition">تماس با ما</Link>
+                <Link href="/contact" className="hover:text-white transition">
+                  تماس با ما
+                </Link>
               </li>
             </ul>
           </div>
@@ -39,40 +46,71 @@ export default function Footer() {
             <h3 className="text-lg font-bold mb-4">پشتیبانی مشتریان</h3>
             <ul className="text-gray-400 text-sm space-y-2">
               <li>
-                <Link href="/shipping" className="hover:text-white transition">حمل و نقل</Link>
+                <Link href="/shipping" className="hover:text-white transition">
+                  حمل و نقل
+                </Link>
               </li>
               <li>
-                <Link href="/returns" className="hover:text-white transition">برگرداندن کالا</Link>
+                <Link href="/returns" className="hover:text-white transition">
+                  برگرداندن کالا
+                </Link>
               </li>
               <li>
-                <Link href="/faq" className="hover:text-white transition">سوالات متداول</Link>
+                <Link href="/faq" className="hover:text-white transition">
+                  سوالات متداول
+                </Link>
               </li>
               <li>
-                <Link href="/privacy" className="hover:text-white transition">حریم خصوصی</Link>
+                <Link href="/privacy" className="hover:text-white transition">
+                  حریم خصوصی
+                </Link>
               </li>
             </ul>
           </div>
 
-          {/* Contact Info */}
+          {/* Contact Info + Enamad */}
           <div>
             <h3 className="text-lg font-bold mb-4">تماس با ما</h3>
+
             <div className="text-gray-400 text-sm space-y-3">
               <div>
                 <p className="font-semibold text-white">شماره تماس</p>
                 <p>021-1234-5678</p>
               </div>
+
               <div>
                 <p className="font-semibold text-white">ایمیل</p>
                 <p>
-                  <Link href="mailto:info@example.com" className="hover:text-white transition">
+                  <Link
+                    href="mailto:info@example.com"
+                    className="hover:text-white transition"
+                  >
                     info@example.com
                   </Link>
                 </p>
               </div>
+
               <div>
                 <p className="font-semibold text-white">آدرس</p>
                 <p>تهران، ایران</p>
               </div>
+            </div>
+
+            {/* Enamad */}
+            <div className="mt-6 flex justify-center md:justify-start">
+              <a
+                referrerPolicy="origin"
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://trustseal.enamad.ir/?id=744535&Code=JxdpdDpLcmoHPyRoQuuqvFEhT0hCe3xT"
+              >
+                <img
+                  referrerPolicy="origin"
+                  src="https://trustseal.enamad.ir/logo.aspx?id=744535&Code=JxdpdDpLcmoHPyRoQuuqvFEhT0hCe3xT"
+                  alt="نماد اعتماد الکترونیکی"
+                  className="w-24 h-auto object-contain"
+                />
+              </a>
             </div>
           </div>
         </div>
@@ -83,11 +121,20 @@ export default function Footer() {
         {/* Bottom Section */}
         <div className="flex flex-col md:flex-row items-center justify-between text-gray-400 text-sm">
           <p>&copy; 2026 فروشگاه عینک. تمام حقوق محفوظ است.</p>
+
           <div className="flex gap-6 mt-4 md:mt-0">
-            <Link href="#" className="hover:text-white transition">توییتر</Link>
-            <Link href="#" className="hover:text-white transition">فیس‌بوک</Link>
-            <Link href="#" className="hover:text-white transition">اینستاگرام</Link>
-            <Link href="#" className="hover:text-white transition">لینکدین</Link>
+            <Link href="#" className="hover:text-white transition">
+              توییتر
+            </Link>
+            <Link href="#" className="hover:text-white transition">
+              فیس‌بوک
+            </Link>
+            <Link href="#" className="hover:text-white transition">
+              اینستاگرام
+            </Link>
+            <Link href="#" className="hover:text-white transition">
+              لینکدین
+            </Link>
           </div>
         </div>
       </div>
