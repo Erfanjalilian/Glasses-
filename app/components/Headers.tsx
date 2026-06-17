@@ -286,8 +286,8 @@ export default function Header() {
                 </span>
               )}
             </Link>
-            <button
-              type="button"
+            <Link
+              href="/login"
               className="rounded-full border border-gray-200 bg-white p-2 text-gray-600 transition hover:bg-gray-50"
               aria-label="حساب کاربری"
             >
@@ -295,7 +295,7 @@ export default function Header() {
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                 <circle cx="12" cy="7" r="4" />
               </svg>
-            </button>
+            </Link>
           </div>
 
           <Link href="/" className="shrink-0">
@@ -422,8 +422,8 @@ export default function Header() {
                   </span>
                 )}
               </Link>
-              <button
-                type="button"
+              <Link
+                href="/login"
                 className="rounded-full border border-gray-200 bg-white p-2 text-gray-600 transition hover:bg-gray-50"
                 aria-label="حساب کاربری"
               >
@@ -431,7 +431,7 @@ export default function Header() {
                   <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                   <circle cx="12" cy="7" r="4" />
                 </svg>
-              </button>
+              </Link>
             </div>
 
             <div className="w-full max-w-[33%] relative">
@@ -493,9 +493,31 @@ export default function Header() {
           </div>
         </div>
 
+        {/* Desktop Navigation - UPDATED WITH HOME OPTION */}
         <nav className="border-t border-gray-100">
           <div className="mx-auto w-[90%] max-w-[1600px] px-4">
             <ul className="flex items-center justify-start gap-10 py-4">
+              {/* HOME OPTION ADDED */}
+              <li>
+                <Link 
+                  href="/" 
+                  className="inline-flex items-center gap-2 font-medium text-gray-700 hover:text-cyan-700 transition-colors"
+                >
+                  <svg 
+                    xmlns="http://www.w3.org/2000/svg" 
+                    className="h-5 w-5" 
+                    viewBox="0 0 24 24" 
+                    fill="none" 
+                    stroke="currentColor" 
+                    strokeWidth="2"
+                  >
+                    <path d="M3 9.5 12 3l9 6.5v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
+                    <path d="M9 22V12h6v10" />
+                  </svg>
+                  خانه
+                </Link>
+              </li>
+
               {categories.length === 0 ? (
                 <li className="text-gray-500">هیچ دسته‌بندی یافت نشد</li>
               ) : (
@@ -507,9 +529,9 @@ export default function Header() {
                       clearCloseTimer();
                       setHoveredCategory(category.id);
                     }}
-                        onMouseLeave={() => {
-                          startCloseTimer();
-                        }}
+                    onMouseLeave={() => {
+                      startCloseTimer();
+                    }}
                   >
                     <Link
                       href={`/products?category=${encodeURIComponent(category.title)}`}
@@ -611,6 +633,28 @@ export default function Header() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
+        </div>
+
+        {/* Home option in mobile drawer */}
+        <div className="mt-6 mb-4">
+          <Link
+            href="/"
+            onClick={() => setMobileDrawerOpen(false)}
+            className="flex items-center gap-3 w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-right text-sm font-medium text-gray-700 transition hover:border-cyan-600 hover:bg-cyan-50"
+          >
+            <svg 
+              xmlns="http://www.w3.org/2000/svg" 
+              className="h-5 w-5 text-cyan-600" 
+              viewBox="0 0 24 24" 
+              fill="none" 
+              stroke="currentColor" 
+              strokeWidth="2"
+            >
+              <path d="M3 9.5 12 3l9 6.5v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
+              <path d="M9 22V12h6v10" />
+            </svg>
+            خانه
+          </Link>
         </div>
 
         <div className="mt-6 space-y-3">

@@ -4,6 +4,8 @@ import "./globals.css";
 import Headers from "@/app/components/Headers";
 import Footer from "@/app/components/Footer";
 import { CartProvider } from "./context/CartContext";
+import { AuthProvider } from "@/app/context/AuthContext";
+
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,11 +36,13 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col lg:pt-0 lg:pb-0 pt-14 pb-16">
+        <AuthProvider>
         <CartProvider>
           <Headers />
           {children}
           <Footer />
         </CartProvider>
+        </AuthProvider>
       </body>
     </html>
   );
