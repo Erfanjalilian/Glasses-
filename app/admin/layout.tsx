@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import {
   Menu,
   X,
@@ -16,7 +16,9 @@ import {
   Image,
   ChevronLeft,
   ChevronRight,
-  Home
+  Home,
+  Shield,
+  LogOut
 } from 'lucide-react';
 
 interface AdminLayoutProps {
@@ -25,11 +27,71 @@ interface AdminLayoutProps {
 
 export default function AdminLayout({ children }: AdminLayoutProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
 
-  // NO AUTHENTICATION CHECKS HERE - NO useEffect, NO redirects
+  // بررسی احراز هویت
+  useEffect(() => {
+    // اگر در صفحه لاگین هستیم، نیازی به بررسی نیست
+    if (pathname === '/admin/login') {
+      setIsAuthenticated(true);
+      return;
+    }
 
+    // بررسی کوکی ادمین
+    const checkAuth = () => {
+      const cookies = document.cookie.split(';');
+      const adminCookie = cookies.find(c => c.trim().startsWith('admin_token='));
+      
+      if (adminCookie) {
+        const value = adminCookie.split('=')[1];
+        if (value === 'authenticated') {
+          setIsAuthenticated(true);
+          return;
+        }
+      }
+      
+      // اگر کوکی نبود، localStorage رو چک کن (برای سازگاری)
+      const token = localStorage.getItem('admin_token');
+      if (token === 'authenticated') {
+        // کوکی رو تنظیم کن
+        document.cookie = 'admin_token=authenticated; path=/; max-age=86400; SameSite=Lax';
+        setIsAuthenticated(true);
+        return;
+      }
+      
+      setIsAuthenticated(false);
+      router.push('/admin/login');
+    };
+
+    checkAuth();
+  }, [pathname, router]);
+
+  // اگر در حال بررسی است، لودینگ نشان بده
+  if (isAuthenticated === null) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 rtl">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+          <p className="text-gray-600">در حال بررسی...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // اگر احراز هویت نشده و در صفحه لاگین نیست
+  if (!isAuthenticated && pathname !== '/admin/login') {
+    return null;
+  }
+
+  // اگر در صفحه لاگین هستیم، فقط محتوای لاگین نمایش داده شود
+  if (pathname === '/admin/login') {
+    return <>{children}</>;
+  }
+
+  // منوی ادمین
   const menuItems = [
     {
       label: 'داشبورد',
@@ -73,8 +135,23 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       href: '/admin/orders',
       active: pathname === '/admin/orders' || pathname.startsWith('/admin/orders/'),
     },
-   
+    {
+      label: 'لوگو سایت',
+      icon: Image,
+      href: '/admin/logo',
+      active: pathname === '/admin/logo' || pathname.startsWith('/admin/logo/'),
+    },
   ];
+
+  // خروج از پنل مدیریت
+  const handleLogout = () => {
+    // حذف کوکی
+    document.cookie = 'admin_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+    // حذف localStorage
+    localStorage.removeItem('admin_token');
+    // هدایت به صفحه لاگین
+    router.push('/admin/login');
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 rtl" dir="rtl">
@@ -97,7 +174,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           {sidebarOpen && (
             <Link href="/admin" className="flex items-center gap-2">
               <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-                <LayoutDashboard className="h-5 w-5 text-white" />
+                <Shield className="h-5 w-5 text-white" />
               </div>
               <span className="text-lg font-bold text-gray-800">پنل مدیریت</span>
             </Link>
@@ -153,6 +230,17 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           {/* Divider */}
           <div className="my-4 border-t border-gray-200"></div>
 
+          {/* Logout Button */}
+          <button
+            onClick={handleLogout}
+            className={`flex items-center gap-3 w-full px-4 py-3 rounded-lg text-red-600 hover:bg-red-50 transition-all duration-200 ${
+              !sidebarOpen && 'justify-center'
+            }`}
+          >
+            <LogOut className="h-5 w-5 flex-shrink-0" />
+            {sidebarOpen && <span className="text-sm font-medium">خروج از مدیریت</span>}
+          </button>
+
           {/* Return to Site */}
           <Link
             href="/"
@@ -174,10 +262,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-gray-800 truncate">
-                  پنل مدیریت
+                  مدیر سیستم
                 </p>
                 <p className="text-xs text-gray-500 truncate">
-                  دسترسی آزاد
+                  پنل مدیریت
                 </p>
               </div>
             </div>
@@ -195,7 +283,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         <header className="lg:hidden bg-white border-b border-gray-200 h-16 flex items-center justify-between px-4">
           <Link href="/admin" className="flex items-center gap-2">
             <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-              <LayoutDashboard className="h-5 w-5 text-white" />
+              <Shield className="h-5 w-5 text-white" />
             </div>
             <span className="text-lg font-bold text-gray-800">پنل مدیریت</span>
           </Link>

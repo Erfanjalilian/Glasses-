@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Shield } from "lucide-react";
 
 export default function Footer() {
   return (
@@ -122,7 +123,16 @@ export default function Footer() {
         <div className="flex flex-col md:flex-row items-center justify-between text-gray-400 text-sm">
           <p>&copy; 2026 فروشگاه عینک. تمام حقوق محفوظ است.</p>
 
-          <div className="flex gap-6 mt-4 md:mt-0">
+          <div className="flex items-center gap-6 mt-4 md:mt-0">
+            {/* دکمه ورود ادمین */}
+            <Link
+              href="/admin/login"
+              className="flex items-center gap-2 text-gray-500 hover:text-blue-400 transition-colors text-xs opacity-60 hover:opacity-100"
+            >
+              <Shield className="h-3.5 w-3.5" />
+              <span>ورود ادمین</span>
+            </Link>
+            
             <Link href="#" className="hover:text-white transition">
               توییتر
             </Link>
