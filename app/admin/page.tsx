@@ -1,6 +1,7 @@
 'use client';
 
-import { useAuth } from '@/app/context/AuthContext';
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import {
   Sliders,
   Info,
@@ -11,43 +12,93 @@ import {
   Image,
   TrendingUp,
   ShoppingBag,
-  UserCheck,
-  DollarSign
+  DollarSign,
+  Loader2,
+  AlertCircle
 } from 'lucide-react';
 
-export default function AdminDashboard() {
-  const { user } = useAuth();
+interface DashboardStats {
+  products: number;
+  users: number;
+  orders: number;
+  totalSales: number;
+}
 
-  const stats = [
+export default function AdminDashboard() {
+  const [stats, setStats] = useState<DashboardStats>({
+    products: 0,
+    users: 0,
+    orders: 0,
+    totalSales: 0
+  });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Fetch stats on mount
+  useEffect(() => {
+    fetchStats();
+  }, []);
+
+  const fetchStats = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      // Fetch products count
+      const productsRes = await fetch('/api/products?limit=1');
+      const productsData = await productsRes.json();
+      const productsCount = productsData.total || 0;
+
+      // Fetch users count
+      const usersRes = await fetch('/api/users');
+      const usersData = await usersRes.json();
+      const usersCount = usersData.success ? usersData.count || 0 : 0;
+
+      // For orders - you can add this when you have orders API
+      // For now, we'll use placeholder values
+      const ordersCount = 0;
+      const totalSales = 0;
+
+      setStats({
+        products: productsCount,
+        users: usersCount,
+        orders: ordersCount,
+        totalSales: totalSales
+      });
+    } catch (error) {
+      console.error('Error fetching stats:', error);
+      setError('خطا در دریافت آمار');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const statsData = [
     {
       label: 'تعداد محصولات',
-      value: '۰',
+      value: stats.products.toLocaleString('fa-IR'),
       icon: Package,
-      color: 'bg-blue-500',
       bgColor: 'bg-blue-50',
       textColor: 'text-blue-600',
     },
     {
       label: 'تعداد کاربران',
-      value: '۰',
+      value: stats.users.toLocaleString('fa-IR'),
       icon: Users,
-      color: 'bg-green-500',
       bgColor: 'bg-green-50',
       textColor: 'text-green-600',
     },
     {
       label: 'تعداد سفارشات',
-      value: '۰',
+      value: stats.orders.toLocaleString('fa-IR'),
       icon: ShoppingCart,
-      color: 'bg-purple-500',
       bgColor: 'bg-purple-50',
       textColor: 'text-purple-600',
     },
     {
       label: 'فروش کل',
-      value: '۰ تومان',
+      value: stats.totalSales > 0 ? `${stats.totalSales.toLocaleString('fa-IR')} تومان` : '۰ تومان',
       icon: DollarSign,
-      color: 'bg-yellow-500',
       bgColor: 'bg-yellow-50',
       textColor: 'text-yellow-600',
     },
@@ -90,13 +141,36 @@ export default function AdminDashboard() {
       href: '/admin/orders',
       description: 'مشاهده و مدیریت سفارشات',
     },
-    {
-      label: 'لوگو سایت',
-      icon: Image,
-      href: '/admin/logo',
-      description: 'تغییر لوگو سایت',
-    },
+   
   ];
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-12 w-12 animate-spin text-blue-600" />
+          <p className="text-gray-600">در حال بارگذاری آمار...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="bg-white rounded-xl shadow-sm p-8 border border-red-200">
+        <div className="flex items-center gap-3 text-red-600">
+          <AlertCircle className="h-6 w-6" />
+          <p>{error}</p>
+        </div>
+        <button
+          onClick={fetchStats}
+          className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+        >
+          تلاش مجدد
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -105,23 +179,26 @@ export default function AdminDashboard() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900">داشبورد مدیریت</h1>
           <p className="text-gray-500 mt-1">
-            خوش آمدید {user?.firstName || user?.lastName 
-              ? `${user?.firstName || ''} ${user?.lastName || ''}` 
-              : 'مدیر عزیز'
-            }
+            به پنل مدیریت خوش آمدید
           </p>
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 text-sm text-gray-500 bg-white px-4 py-2 rounded-lg border border-gray-200">
             <TrendingUp className="h-4 w-4 text-green-500" />
-            <span>آخرین بروزرسانی: امروز</span>
+            <span>آخرین بروزرسانی: {new Date().toLocaleDateString('fa-IR')}</span>
           </div>
+          <button
+            onClick={fetchStats}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
+          >
+            بروزرسانی
+          </button>
         </div>
       </div>
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((stat, index) => {
+        {statsData.map((stat, index) => {
           const Icon = stat.icon;
           return (
             <div
@@ -151,7 +228,7 @@ export default function AdminDashboard() {
           {quickActions.map((action, index) => {
             const Icon = action.icon;
             return (
-              <a
+              <Link
                 key={index}
                 href={action.href}
                 className="group p-4 border border-gray-200 rounded-lg hover:border-blue-300 hover:shadow-md transition-all duration-200"
@@ -167,23 +244,44 @@ export default function AdminDashboard() {
                     <p className="text-xs text-gray-500">{action.description}</p>
                   </div>
                 </div>
-              </a>
+              </Link>
             );
           })}
         </div>
       </div>
 
-      {/* Recent Activity Placeholder */}
+      {/* Recent Activity - Now with real data */}
       <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">
-          فعالیت‌های اخیر
+          خلاصه وضعیت
         </h2>
-        <div className="text-center py-12">
-          <div className="text-gray-400 mb-2">
-            <ShoppingBag className="h-12 w-12 mx-auto" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="p-4 bg-gray-50 rounded-lg">
+            <h3 className="text-sm font-medium text-gray-700 mb-2">وضعیت محصولات</h3>
+            <div className="space-y-2">
+              <div className="flex justify-between">
+                <span className="text-gray-500">تعداد کل محصولات</span>
+                <span className="font-medium">{stats.products.toLocaleString('fa-IR')}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-500">وضعیت</span>
+                <span className="text-green-600">● فعال</span>
+              </div>
+            </div>
           </div>
-          <p className="text-gray-500">هیچ فعالیتی ثبت نشده است</p>
-          <p className="text-sm text-gray-400">فعالیت‌های اخیر در اینجا نمایش داده می‌شوند</p>
+          <div className="p-4 bg-gray-50 rounded-lg">
+            <h3 className="text-sm font-medium text-gray-700 mb-2">وضعیت کاربران</h3>
+            <div className="space-y-2">
+              <div className="flex justify-between">
+                <span className="text-gray-500">تعداد کل کاربران</span>
+                <span className="font-medium">{stats.users.toLocaleString('fa-IR')}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-500">وضعیت</span>
+                <span className="text-green-600">● فعال</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

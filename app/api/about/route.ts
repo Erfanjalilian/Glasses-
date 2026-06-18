@@ -77,7 +77,7 @@ async function updateAboutData(data: AboutData): Promise<void> {
   await fs.writeFile(dataFilePath, JSON.stringify(data, null, 2), 'utf-8');
 }
 
-// GET request handler - fetch about information
+// GET request handler - fetch about information (OPEN - No restrictions)
 export async function GET() {
   try {
     const data = await getAboutData();
@@ -93,12 +93,12 @@ export async function GET() {
   }
 }
 
-// PUT request handler - update about information
+// PUT request handler - update about information (OPEN - No authentication required)
 export async function PUT(request: NextRequest) {
   try {
     const body = await request.json();
     
-    // Validate the request body
+    // Get all fields from request body
     const { 
       title, 
       description, 
@@ -112,72 +112,24 @@ export async function PUT(request: NextRequest) {
       stats 
     } = body;
     
-    if (!title || !description || !mission || !vision || !history || !values || !teamMembers || !contactEmail || !foundedYear || !stats) {
-      return NextResponse.json({
-        success: false,
-        message: 'لطفاً تمام فیلدهای مورد نیاز را پر کنید'
-      }, { status: 400 });
-    }
-
-    // Validate email format
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(contactEmail)) {
-      return NextResponse.json({
-        success: false,
-        message: 'فرمت ایمیل نامعتبر است'
-      }, { status: 400 });
-    }
-
-    // Validate values array
-    if (!Array.isArray(values) || values.length === 0) {
-      return NextResponse.json({
-        success: false,
-        message: 'حداقل یک مقدار برای ارزش‌ها وارد کنید'
-      }, { status: 400 });
-    }
-
-    // Validate team members array
-    if (!Array.isArray(teamMembers) || teamMembers.length === 0) {
-      return NextResponse.json({
-        success: false,
-        message: 'حداقل یک عضو تیم وارد کنید'
-      }, { status: 400 });
-    }
-
-    // Validate each team member
-    for (const member of teamMembers) {
-      if (!member.name || !member.role || !member.bio) {
-        return NextResponse.json({
-          success: false,
-          message: 'تمام فیلدهای اعضای تیم (نام، نقش، توضیحات) را پر کنید'
-        }, { status: 400 });
-      }
-    }
-
-    // Validate stats
-    const requiredStats = ['customers', 'products', 'orders', 'satisfaction'];
-    for (const stat of requiredStats) {
-      if (!stats[stat]) {
-        return NextResponse.json({
-          success: false,
-          message: `آمار ${stat} وارد نشده است`
-        }, { status: 400 });
-      }
-    }
-
+    // Read current data to preserve any missing fields
+    const currentData = await getAboutData();
+    
+    // Create updated data with fallback to current values if fields are missing
     const updatedData: AboutData = {
-      title,
-      description,
-      mission,
-      vision,
-      history,
-      values,
-      teamMembers,
-      contactEmail,
-      foundedYear,
-      stats
+      title: title || currentData.title,
+      description: description || currentData.description,
+      mission: mission || currentData.mission,
+      vision: vision || currentData.vision,
+      history: history || currentData.history,
+      values: values || currentData.values,
+      teamMembers: teamMembers || currentData.teamMembers,
+      contactEmail: contactEmail || currentData.contactEmail,
+      foundedYear: foundedYear || currentData.foundedYear,
+      stats: stats || currentData.stats
     };
 
+    // Save the updated data
     await updateAboutData(updatedData);
 
     return NextResponse.json({
@@ -187,6 +139,7 @@ export async function PUT(request: NextRequest) {
     }, { status: 200 });
 
   } catch (error) {
+    console.error('Error updating about data:', error);
     return NextResponse.json({
       success: false,
       message: 'خطا در به‌روزرسانی اطلاعات درباره ما'

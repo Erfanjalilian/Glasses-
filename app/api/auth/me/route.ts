@@ -57,7 +57,8 @@ export async function GET(request: NextRequest) {
         id: user.id,
         phone: user.phone,
         firstName: user.firstName,
-        lastName: user.lastName
+        lastName: user.lastName,
+        role: user.role || 'user'
       }
     }, { status: 200 });
 

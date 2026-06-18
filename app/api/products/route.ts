@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { readFileSync, writeFileSync } from "fs";
 import path from "path";
-import { v4 as uuidv4 } from "uuid";
 
-// Types based on your API structure
+// Define the Product type based on your API structure
 interface ProductPhoto {
   id: number;
   original: string;
@@ -114,7 +113,7 @@ interface AttributeGroup {
   }[];
 }
 
-export interface Product {
+interface Product {
   id: number;
   title: string;
   price: number;
@@ -208,215 +207,284 @@ function writeProducts(products: Product[]): void {
   writeFileSync(productsPath, JSON.stringify(products, null, 2), "utf-8");
 }
 
-function generateProductId(): number {
-  const products = readProducts();
-  const maxId = products.reduce((max, p) => Math.max(max, p.id), 0);
-  return maxId + 1;
-}
-
-function generatePhotoId(): number {
-  return Date.now();
-}
-
-function validateProductPayload(payload: any): { valid: boolean; errors?: string[] } {
-  const errors: string[] = [];
-
-  if (!payload.title || typeof payload.title !== "string") {
-    errors.push("title is required and must be a string");
-  }
-  if (!payload.price || typeof payload.price !== "number") {
-    errors.push("price is required and must be a number");
-  }
-  if (!payload.description || typeof payload.description !== "string") {
-    errors.push("description is required and must be a string");
-  }
-  if (!payload.inventory || typeof payload.inventory !== "number") {
-    errors.push("inventory is required and must be a number");
-  }
-  if (!payload.category_id || typeof payload.category_id !== "number") {
-    errors.push("category_id is required and must be a number");
-  }
-  if (!payload.vendor_id || typeof payload.vendor_id !== "number") {
-    errors.push("vendor_id is required and must be a number");
-  }
-
-  return { valid: errors.length === 0, errors };
-}
-
 export async function GET(request: Request) {
-  const url = new URL(request.url);
-  const categoryId = url.searchParams.get("categoryId");
-  const brand = url.searchParams.get("brand");
-  const minPrice = url.searchParams.get("minPrice");
-  const maxPrice = url.searchParams.get("maxPrice");
-  const search = url.searchParams.get("search")?.toLowerCase();
-  const limit = parseInt(url.searchParams.get("limit") || "50");
-  const page = parseInt(url.searchParams.get("page") || "1");
+  try {
+    const url = new URL(request.url);
+    const categoryId = url.searchParams.get("categoryId");
+    const brand = url.searchParams.get("brand");
+    const minPrice = url.searchParams.get("minPrice");
+    const maxPrice = url.searchParams.get("maxPrice");
+    const search = url.searchParams.get("search");
+    const limit = parseInt(url.searchParams.get("limit") || "50");
+    const page = parseInt(url.searchParams.get("page") || "1");
 
-  let products = readProducts();
+    let products = readProducts();
 
-  // Filter by category
-  if (categoryId) {
-    const catId = parseInt(categoryId);
-    products = products.filter((product) => product.category.id === catId);
-  }
+    // Ensure products is an array
+    if (!Array.isArray(products)) {
+      products = [];
+    }
 
-  // Filter by brand (from attribute_groups)
-  if (brand) {
-    products = products.filter((product) => {
-      const brandAttr = product.attribute_groups
-        .flatMap((g) => g.attributes)
-        .find((attr) => attr.title === "برند");
-      return brandAttr?.value.toLowerCase() === brand.toLowerCase();
-    });
-  }
+    // Filter by category
+    if (categoryId) {
+      const catId = parseInt(categoryId);
+      products = products.filter((product) => product.category?.id === catId);
+    }
 
-  // Filter by price
-  if (minPrice) {
-    products = products.filter((p) => p.primary_price >= parseInt(minPrice));
-  }
-  if (maxPrice) {
-    products = products.filter((p) => p.primary_price <= parseInt(maxPrice));
-  }
+    // Filter by brand (from attribute_groups)
+    if (brand) {
+      products = products.filter((product) => {
+        const brandAttr = product.attribute_groups
+          ?.flatMap((g) => g.attributes)
+          .find((attr) => attr.title === "برند" || attr.title === "brand");
+        return brandAttr?.value?.toLowerCase() === brand.toLowerCase();
+      });
+    }
 
-  // Search in title and description
-  if (search) {
-    products = products.filter(
-      (p) =>
-        p.title.toLowerCase().includes(search) ||
-        p.description.toLowerCase().includes(search)
+    // Filter by price
+    if (minPrice) {
+      const min = parseInt(minPrice);
+      if (!isNaN(min)) {
+        products = products.filter((p) => (p.primary_price || p.price) >= min);
+      }
+    }
+    if (maxPrice) {
+      const max = parseInt(maxPrice);
+      if (!isNaN(max)) {
+        products = products.filter((p) => (p.primary_price || p.price) <= max);
+      }
+    }
+
+    // Search in title and description (case insensitive)
+    if (search && search.trim()) {
+      const searchLower = search.trim().toLowerCase();
+      products = products.filter(
+        (p) =>
+          p.title?.toLowerCase().includes(searchLower) ||
+          p.description?.toLowerCase().includes(searchLower)
+      );
+    }
+
+    // Sort products by id (newest first)
+    products = products.sort((a, b) => b.id - a.id);
+
+    // Pagination
+    const total = products.length;
+    const start = (page - 1) * limit;
+    const paginatedProducts = products.slice(start, start + limit);
+
+    return NextResponse.json(
+      {
+        products: paginatedProducts,
+        total: total,
+        page: page,
+        limit: limit,
+        totalPages: Math.ceil(total / limit),
+      },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error("Error in GET /api/products:", error);
+    return NextResponse.json(
+      { 
+        error: "خطا در دریافت محصولات",
+        products: [],
+        total: 0,
+        page: 1,
+        limit: 50,
+        totalPages: 0
+      },
+      { status: 500 }
     );
   }
-
-  // Pagination
-  const start = (page - 1) * limit;
-  const paginatedProducts = products.slice(start, start + limit);
-
-  return NextResponse.json(
-    {
-      products: paginatedProducts,
-      total: products.length,
-      page,
-      limit,
-      totalPages: Math.ceil(products.length / limit),
-    },
-    { status: 200 }
-  );
 }
 
 export async function POST(request: Request) {
-  let body: unknown;
-
   try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Request body must be valid JSON" }, { status: 400 });
-  }
+    const body = await request.json();
+    
+    // Get current products
+    const products = readProducts();
+    
+    // Get current data to use as defaults for missing fields
+    const currentProduct = products.length > 0 ? products[0] : null;
+    
+    const now = new Date().toISOString();
+    const photoId = Date.now();
+    
+    // Use provided image or default
+    const imageSource = 
+      body.photo?.md || 
+      body.photo?.lg || 
+      body.photo?.original || 
+      body.imageUrl || 
+      "https://via.placeholder.com/300x300/cccccc/ffffff?text=Product";
 
-  const payload = body as Record<string, unknown>;
-  const validation = validateProductPayload(payload);
-  if (!validation.valid) {
-    return NextResponse.json({ errors: validation.errors }, { status: 400 });
-  }
+    const defaultPhoto: ProductPhoto = {
+      id: photoId,
+      original: imageSource,
+      xs: imageSource,
+      sm: imageSource,
+      md: imageSource,
+      lg: imageSource,
+    };
 
-  const now = new Date().toISOString();
-  const photoId = generatePhotoId();
-  
-  const photoSource = payload.photo as Record<string, string> | undefined;
-  const imageSource =
-    photoSource?.md ||
-    photoSource?.lg ||
-    photoSource?.original ||
-    (payload.imageUrl as string) ||
-    "";
+    // Generate new ID
+    const maxId = products.reduce((max, p) => Math.max(max, p.id), 0);
+    const newId = maxId + 1;
 
-  const defaultPhoto: ProductPhoto = {
-    id: photoId,
-    original: imageSource,
-    xs: imageSource,
-    sm: imageSource,
-    md: imageSource,
-    lg: imageSource,
-  };
-
-  const newProduct: Product = {
-    id: generateProductId(),
-    title: (payload.title as string).trim(),
-    price: payload.price as number,
-    primary_price: payload.price as number,
-    photo: defaultPhoto,
-    photos: [defaultPhoto],
-    video: {
-      id: generatePhotoId(),
-      url: "",
-      original: "",
-      thumbnail: "",
-      hls: null,
-      width: 0,
-      height: 0,
-      duration: 0,
-    },
-    status: { name: "در دسترس", value: 2976, description: null },
-    vendor: payload.vendor as Vendor, // This would need to be fetched from a vendors.json
-    summary: null,
-    category: payload.category as Category,
-    category_list: payload.category_list as { id: number; title: string; slug: string }[],
-    inventory: payload.inventory as number,
-    net_weight: payload.net_weight as number || 0,
-    net_weight_decimal: payload.net_weight as number || 0,
-    created_at: now,
-    updated_at: now,
-    description: (payload.description as string).trim(),
-    is_saleable: true,
-    is_showable: true,
-    is_available: true,
-    shipping_area: null,
-    packaged_weight: payload.packaged_weight as number || 100,
-    preparation_day: payload.preparation_day as number || 4,
-    attribute_groups: payload.attribute_groups as AttributeGroup[] || [],
-    is_free_shipping: payload.is_free_shipping as boolean || false,
-    location_deployment: { name: "ارسال توسط غرفه دار", value: 3017, description: null },
-    is_product_for_revision: false,
-    has_selectable_variation: false,
-    revision: null,
-    view_count: 0,
-    can_add_to_cart: true,
-    review_count: 0,
-    rating: 0,
-    navigation: payload.navigation as any,
-    variants: null,
-    variants_selected_index: null,
-    shipping_data: {
-      illegal_for_iran: false,
-      illegal_for_same_city: false,
-    },
-    free_shipping: {
-      result: false,
-      meta_data: {
-        illegals: {
-          from_iran: false,
-          from_same_city: false,
+    // Create product with fallback to defaults
+    const newProduct: Product = {
+      id: newId,
+      title: body.title || "محصول جدید",
+      price: body.price || 0,
+      primary_price: body.primary_price || body.price || 0,
+      photo: defaultPhoto,
+      photos: [defaultPhoto],
+      video: {
+        id: photoId + 1,
+        url: "",
+        original: "",
+        thumbnail: "",
+        hls: null,
+        width: 0,
+        height: 0,
+        duration: 0,
+      },
+      status: { name: "در دسترس", value: 2976, description: null },
+      vendor: body.vendor || currentProduct?.vendor || {
+        id: 1,
+        identifier: "vendor",
+        title: "فروشنده",
+        logo: defaultPhoto,
+        covers: [],
+        available_cities: null,
+        summary: "",
+        status: { name: "فعال", value: 1, description: null },
+        city: { name: "تهران", value: 1, province: { name: "تهران", value: 1, description: null } },
+        category_type: [],
+        user: {
+          id: 1,
+          hash_id: "hash",
+          username: null,
+          name: "فروشنده",
+          avatar: defaultPhoto,
+          marked_type: null,
+          user_follower_count: 0,
+          user_following_count: 0,
+          gender: { name: "مرد", value: 1, description: null },
+          bio: "",
+          city: { name: "تهران", value: 1, province: { name: "تهران", value: 1, description: null } },
+          created_at: now,
+          last_activity: now,
+          referral_journey_enum: null,
+          is_banned_in_social: false,
+          ban_user: {},
+          vendor: null
         },
-        limits: {
-          to_iran: null,
-          to_same_city: null,
+        is_active: true,
+        notice: "",
+        gallery: [],
+        product_count: 0,
+        free_shipping_to_iran: null,
+        free_shipping_to_same_city: null,
+        about_your_life: null,
+        about_your_place: null,
+        worth_buy: null,
+        telegram_id: null,
+        telegram_channel: null,
+        instagram: null,
+        eitaa: null,
+        order_count: null,
+        last_activity: now,
+        created_at: now,
+        elapsed_time_from_creation: "0",
+        score: 0,
+        video: null,
+        shipping_methods: [],
+        product_sort_type: { name: "", value: 0, description: null },
+        home_tab_settings: [],
+        shipping_version: 1
+      },
+      summary: null,
+      category: body.category || {
+        id: 1,
+        title: body.categoryTitle || "دسته‌بندی نشده",
+        placeholder: null,
+        parent: null,
+        unit_type_id: null
+      },
+      category_list: body.category_list || [{ id: 1, title: body.categoryTitle || "دسته‌بندی نشده", slug: "uncategorized" }],
+      inventory: body.inventory || 0,
+      net_weight: body.net_weight || 0,
+      net_weight_decimal: body.net_weight || 0,
+      created_at: now,
+      updated_at: now,
+      description: body.description || "",
+      is_saleable: body.is_saleable !== undefined ? body.is_saleable : true,
+      is_showable: body.is_showable !== undefined ? body.is_showable : true,
+      is_available: body.is_available !== undefined ? body.is_available : true,
+      shipping_area: null,
+      packaged_weight: body.packaged_weight || 100,
+      preparation_day: body.preparation_day || 4,
+      attribute_groups: body.attribute_groups || [],
+      is_free_shipping: body.is_free_shipping || false,
+      location_deployment: { name: "ارسال توسط غرفه دار", value: 3017, description: null },
+      is_product_for_revision: false,
+      has_selectable_variation: false,
+      revision: null,
+      view_count: 0,
+      can_add_to_cart: true,
+      review_count: 0,
+      rating: 0,
+      navigation: body.navigation || {
+        slug: "product",
+        title: "محصول",
+        categoryIds: [1],
+        parent: null
+      },
+      variants: null,
+      variants_selected_index: null,
+      shipping_data: {
+        illegal_for_iran: false,
+        illegal_for_same_city: false,
+      },
+      free_shipping: {
+        result: false,
+        meta_data: {
+          illegals: {
+            from_iran: false,
+            from_same_city: false,
+          },
+          limits: {
+            to_iran: null,
+            to_same_city: null,
+          },
         },
       },
-    },
-    allow_category_change: null,
-    unit_quantity: 1,
-    unit_type: { name: "عددی", value: 6304, description: null },
-    sku: null,
-    discount: null,
-    packaging_dimensions: null,
-    is_wholesale: false,
-  };
+      allow_category_change: null,
+      unit_quantity: 1,
+      unit_type: { name: "عددی", value: 6304, description: null },
+      sku: null,
+      discount: null,
+      packaging_dimensions: null,
+      is_wholesale: false,
+    };
 
-  const products = readProducts();
-  products.push(newProduct);
-  writeProducts(products);
+    products.push(newProduct);
+    writeProducts(products);
 
-  return NextResponse.json(newProduct, { status: 201 });
+    return NextResponse.json({
+      success: true,
+      message: "محصول با موفقیت ایجاد شد",
+      data: newProduct
+    }, { status: 201 });
+
+  } catch (error) {
+    console.error("Error creating product:", error);
+    return NextResponse.json({
+      success: false,
+      message: "خطا در ایجاد محصول"
+    }, { status: 500 });
+  }
 }
-
-

@@ -1,9 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useAuth } from '@/app/context/AuthContext';
+import { usePathname } from 'next/navigation';
 import {
   Menu,
   X,
@@ -15,7 +14,6 @@ import {
   Users,
   ShoppingCart,
   Image,
-  LogOut,
   ChevronLeft,
   ChevronRight,
   Home
@@ -27,27 +25,10 @@ interface AdminLayoutProps {
 
 export default function AdminLayout({ children }: AdminLayoutProps) {
   const pathname = usePathname();
-  const router = useRouter();
-  const { user, isAuthenticated, isLoading, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
-  // Check if user is admin (you can add proper admin check later)
-  // For now, we'll just check if user is authenticated
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      router.push('/login');
-    }
-    // You can add admin role check here
-    // if (user && user.role !== 'admin') {
-    //   router.push('/');
-    // }
-  }, [isLoading, isAuthenticated, router, user]);
-
-  const handleLogout = async () => {
-    await logout();
-    router.push('/');
-  };
+  // NO AUTHENTICATION CHECKS HERE - NO useEffect, NO redirects
 
   const menuItems = [
     {
@@ -92,24 +73,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       href: '/admin/orders',
       active: pathname === '/admin/orders' || pathname.startsWith('/admin/orders/'),
     },
-    {
-      label: 'لوگو سایت',
-      icon: Image,
-      href: '/admin/logo',
-      active: pathname === '/admin/logo' || pathname.startsWith('/admin/logo/'),
-    },
+   
   ];
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 rtl">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-gray-600">در حال بارگذاری...</p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-gray-50 rtl" dir="rtl">
@@ -188,17 +153,6 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           {/* Divider */}
           <div className="my-4 border-t border-gray-200"></div>
 
-          {/* Logout Button */}
-          <button
-            onClick={handleLogout}
-            className={`flex items-center gap-3 w-full px-4 py-3 rounded-lg text-red-600 hover:bg-red-50 transition-all duration-200 ${
-              !sidebarOpen && 'justify-center'
-            }`}
-          >
-            <LogOut className="h-5 w-5 flex-shrink-0" />
-            {sidebarOpen && <span className="text-sm font-medium">خروج</span>}
-          </button>
-
           {/* Return to Site */}
           <Link
             href="/"
@@ -215,17 +169,16 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         {sidebarOpen && (
           <div className="absolute bottom-0 right-0 left-0 p-4 border-t border-gray-200 bg-white">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
-                <Users className="h-4 w-4 text-gray-600" />
+              <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
+                <span className="text-white text-sm font-bold">AD</span>
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-gray-800 truncate">
-                  {user?.firstName || user?.lastName 
-                    ? `${user?.firstName || ''} ${user?.lastName || ''}` 
-                    : 'مدیر'
-                  }
+                  پنل مدیریت
                 </p>
-                <p className="text-xs text-gray-500 truncate">{user?.phone || 'مدیر سیستم'}</p>
+                <p className="text-xs text-gray-500 truncate">
+                  دسترسی آزاد
+                </p>
               </div>
             </div>
           </div>

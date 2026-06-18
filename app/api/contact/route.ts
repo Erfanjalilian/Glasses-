@@ -32,7 +32,7 @@ async function updateContactData(data: ContactData): Promise<void> {
   await fs.writeFile(dataFilePath, JSON.stringify(data, null, 2), 'utf-8');
 }
 
-// GET request handler - fetch contact information
+// GET request handler - fetch contact information (OPEN - No restrictions)
 export async function GET() {
   try {
     const data = await getContactData();
@@ -48,41 +48,19 @@ export async function GET() {
   }
 }
 
-// PUT request handler - update contact information
+// PUT request handler - update contact information (OPEN - No validation)
 export async function PUT(request: NextRequest) {
   try {
     const body = await request.json();
     
-    // Validate the request body
-    const { mobilePhone, landlinePhone, officeAddress } = body;
+    // Get current data to preserve any missing fields
+    const currentData = await getContactData();
     
-    if (!mobilePhone || !landlinePhone || !officeAddress) {
-      return NextResponse.json({
-        success: false,
-        message: 'لطفاً تمام فیلدهای مورد نیاز را پر کنید: تلفن همراه، تلفن ثابت و آدرس دفتر'
-      }, { status: 400 });
-    }
-
-    // Validate phone number format (basic validation for Persian numbers)
-    const phoneRegex = /^[۰-۹0-9\-\(\)\s]{7,15}$/;
-    if (!phoneRegex.test(mobilePhone) || !phoneRegex.test(landlinePhone)) {
-      return NextResponse.json({
-        success: false,
-        message: 'فرمت شماره تلفن نامعتبر است. لطفاً شماره را با اعداد فارسی یا انگلیسی وارد کنید.'
-      }, { status: 400 });
-    }
-
-    if (officeAddress.length < 10) {
-      return NextResponse.json({
-        success: false,
-        message: 'آدرس دفتر باید حداقل ۱۰ کاراکتر باشد.'
-      }, { status: 400 });
-    }
-
+    // Create updated data with fallback to current values if fields are missing
     const updatedData: ContactData = {
-      mobilePhone,
-      landlinePhone,
-      officeAddress
+      mobilePhone: body.mobilePhone || currentData.mobilePhone,
+      landlinePhone: body.landlinePhone || currentData.landlinePhone,
+      officeAddress: body.officeAddress || currentData.officeAddress
     };
 
     await updateContactData(updatedData);
@@ -94,6 +72,7 @@ export async function PUT(request: NextRequest) {
     }, { status: 200 });
 
   } catch (error) {
+    console.error('Error updating contact data:', error);
     return NextResponse.json({
       success: false,
       message: 'خطا در به‌روزرسانی اطلاعات تماس'

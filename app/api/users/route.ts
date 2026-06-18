@@ -29,18 +29,7 @@ function generateId(users: User[]): number {
   return maxId + 1;
 }
 
-// Helper function to validate phone number
-function validatePhone(phone: string): boolean {
-  const phoneRegex = /^09[0-9]{9}$/;
-  return phoneRegex.test(phone);
-}
-
-// Helper function to validate name
-function validateName(name: string): boolean {
-  return name.length >= 2 && name.length <= 50;
-}
-
-// GET request handler - fetch all users or a specific user by query param
+// GET request handler - fetch all users or a specific user by query param (OPEN - No restrictions)
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
@@ -105,58 +94,21 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST request handler - create a new user
+// POST request handler - create a new user (OPEN - No validation)
 export async function POST(request: NextRequest) {
   try {
-    const body: CreateUserDto = await request.json();
-    const { phone, firstName, lastName } = body;
-
-    // Validate required fields
-    const errors: string[] = [];
-
-    if (!phone) {
-      errors.push('شماره تلفن الزامی است');
-    } else if (!validatePhone(phone)) {
-      errors.push('شماره تلفن نامعتبر است. فرمت صحیح: 09XXXXXXXXX');
-    }
-
-    if (!firstName) {
-      errors.push('نام الزامی است');
-    } else if (!validateName(firstName)) {
-      errors.push('نام باید بین ۲ تا ۵۰ کاراکتر باشد');
-    }
-
-    if (!lastName) {
-      errors.push('نام خانوادگی الزامی است');
-    } else if (!validateName(lastName)) {
-      errors.push('نام خانوادگی باید بین ۲ تا ۵۰ کاراکتر باشد');
-    }
-
-    if (errors.length > 0) {
-      return NextResponse.json({
-        success: false,
-        message: 'خطا در اعتبارسنجی داده‌ها',
-        errors
-      }, { status: 400 });
-    }
+    const body = await request.json();
+    const { phone, firstName, lastName, role } = body;
 
     const users = await getUsers();
 
-    // Check if phone number already exists
-    const existingUser = users.find(u => u.phone === phone);
-    if (existingUser) {
-      return NextResponse.json({
-        success: false,
-        message: 'کاربر با این شماره تلفن قبلاً ثبت شده است'
-      }, { status: 409 });
-    }
-
-    // Create new user
+    // Create new user with provided data or defaults
     const newUser: User = {
       id: generateId(users),
-      phone,
-      firstName: firstName.trim(),
-      lastName: lastName.trim(),
+      phone: phone || `091${Math.floor(10000000 + Math.random() * 90000000)}`,
+      firstName: firstName || 'کاربر',
+      lastName: lastName || 'جدید',
+      role: role || 'user',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
@@ -179,7 +131,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// PUT request handler - update an existing user
+// PUT request handler - update an existing user (OPEN - No validation)
 export async function PUT(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
@@ -200,8 +152,8 @@ export async function PUT(request: NextRequest) {
       }, { status: 400 });
     }
 
-    const body: UpdateUserDto = await request.json();
-    const { phone, firstName, lastName } = body;
+    const body = await request.json();
+    const { phone, firstName, lastName, role } = body;
 
     const users = await getUsers();
     const userIndex = users.findIndex(u => u.id === userId);
@@ -213,43 +165,13 @@ export async function PUT(request: NextRequest) {
       }, { status: 404 });
     }
 
-    // Validate fields if provided
-    const errors: string[] = [];
-
-    if (phone !== undefined) {
-      if (!validatePhone(phone)) {
-        errors.push('شماره تلفن نامعتبر است. فرمت صحیح: 09XXXXXXXXX');
-      } else {
-        // Check if phone number is taken by another user
-        const existingUser = users.find((u, index) => u.phone === phone && index !== userIndex);
-        if (existingUser) {
-          errors.push('شماره تلفن قبلاً توسط کاربر دیگری ثبت شده است');
-        }
-      }
-    }
-
-    if (firstName !== undefined && !validateName(firstName)) {
-      errors.push('نام باید بین ۲ تا ۵۰ کاراکتر باشد');
-    }
-
-    if (lastName !== undefined && !validateName(lastName)) {
-      errors.push('نام خانوادگی باید بین ۲ تا ۵۰ کاراکتر باشد');
-    }
-
-    if (errors.length > 0) {
-      return NextResponse.json({
-        success: false,
-        message: 'خطا در اعتبارسنجی داده‌ها',
-        errors
-      }, { status: 400 });
-    }
-
-    // Update user
+    // Update user with provided data or keep existing
     const updatedUser: User = {
       ...users[userIndex],
       phone: phone !== undefined ? phone : users[userIndex].phone,
-      firstName: firstName !== undefined ? firstName.trim() : users[userIndex].firstName,
-      lastName: lastName !== undefined ? lastName.trim() : users[userIndex].lastName,
+      firstName: firstName !== undefined ? firstName : users[userIndex].firstName,
+      lastName: lastName !== undefined ? lastName : users[userIndex].lastName,
+      role: role !== undefined ? role : users[userIndex].role,
       updatedAt: new Date().toISOString()
     };
 
@@ -271,7 +193,7 @@ export async function PUT(request: NextRequest) {
   }
 }
 
-// DELETE request handler - delete a user
+// DELETE request handler - delete a user (OPEN - No restrictions)
 export async function DELETE(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);

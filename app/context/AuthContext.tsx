@@ -7,12 +7,14 @@ interface User {
   phone: string;
   firstName: string;
   lastName: string;
+  role?: 'user' | 'admin';
 }
 
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  isAdmin: boolean;
   login: (user: User) => void;
   logout: () => Promise<void>;
   updateUser: (userData: Partial<User>) => void;
@@ -24,7 +26,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Check authentication status on mount
   useEffect(() => {
     const checkAuth = async () => {
       try {
@@ -35,6 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setUser(data.data);
           }
         }
+        // NEVER redirect here - just set user or leave as null
       } catch (error) {
         console.error('Auth check error:', error);
       } finally {
@@ -70,6 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         isLoading,
         isAuthenticated: !!user,
+        isAdmin: user?.role === 'admin',
         login,
         logout,
         updateUser,

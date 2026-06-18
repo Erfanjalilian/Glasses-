@@ -18,7 +18,7 @@ export default function LoginPage() {
   const [timer, setTimer] = useState(0);
   const [isNewUser, setIsNewUser] = useState(false);
 
-  // Redirect if already authenticated
+  // Only redirect if authenticated - always to dashboard
   useEffect(() => {
     if (isAuthenticated) {
       router.push('/dashboard');
@@ -138,7 +138,6 @@ export default function LoginPage() {
         return;
       }
 
-      // Login user
       if (result.data?.user) {
         login(result.data.user);
         router.push('/dashboard');
