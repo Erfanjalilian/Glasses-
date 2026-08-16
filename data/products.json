@@ -747262,5 +747262,336 @@
     "discount": null,
     "packaging_dimensions": null,
     "is_wholesale": null
+  },
+  {
+    "id": 45105888,
+    "title": "محصول تستی",
+    "price": 5,
+    "primary_price": 5,
+    "photo": {
+      "id": 1783162175091,
+      "original": "/Sliders/slider-1783162150261-fkfjjf.jpg",
+      "xs": "/Sliders/slider-1783162150261-fkfjjf.jpg",
+      "sm": "/Sliders/slider-1783162150261-fkfjjf.jpg",
+      "md": "/Sliders/slider-1783162150261-fkfjjf.jpg",
+      "lg": "/Sliders/slider-1783162150261-fkfjjf.jpg"
+    },
+    "photos": [
+      {
+        "id": 1783162175091,
+        "original": "/Sliders/slider-1783162150261-fkfjjf.jpg",
+        "xs": "/Sliders/slider-1783162150261-fkfjjf.jpg",
+        "sm": "/Sliders/slider-1783162150261-fkfjjf.jpg",
+        "md": "/Sliders/slider-1783162150261-fkfjjf.jpg",
+        "lg": "/Sliders/slider-1783162150261-fkfjjf.jpg"
+      }
+    ],
+    "video": {
+      "id": 1783162175092,
+      "url": "",
+      "original": "",
+      "thumbnail": "",
+      "hls": null,
+      "width": 0,
+      "height": 0,
+      "duration": 0
+    },
+    "status": {
+      "name": "در دسترس",
+      "value": 2976,
+      "description": null
+    },
+    "vendor": {
+      "id": 278111,
+      "identifier": "scarfsharlin",
+      "title": "عینک رزیدنت",
+      "logo": {
+        "id": 29680109,
+        "original": "https://statics.basalam.com/public/vendor/logo/AEEd7/12-01/mK6PF4jhBN7DE3dW52P6CqmBi8xWjkOcEXcKyj1iX49ChdZD88.jpg",
+        "xs": "https://statics.basalam.com/public/vendor/logo/AEEd7/12-01/mK6PF4jhBN7DE3dW52P6CqmBi8xWjkOcEXcKyj1iX49ChdZD88.jpg",
+        "sm": "https://statics.basalam.com/public/vendor/logo/AEEd7/12-01/mK6PF4jhBN7DE3dW52P6CqmBi8xWjkOcEXcKyj1iX49ChdZD88.jpg",
+        "md": "https://statics.basalam.com/public/vendor/logo/AEEd7/12-01/mK6PF4jhBN7DE3dW52P6CqmBi8xWjkOcEXcKyj1iX49ChdZD88.jpg",
+        "lg": "https://statics.basalam.com/public/vendor/logo/AEEd7/12-01/mK6PF4jhBN7DE3dW52P6CqmBi8xWjkOcEXcKyj1iX49ChdZD88.jpg"
+      },
+      "covers": [
+        {
+          "id": 15652170,
+          "original": "https://statics.basalam.com/public/vendor/cover/AEEd7/12-02/BTvVkFaBDkfYePBSOXSoADiTJVnHJiMU9ZUd7QVWEuxfVmxLew.jpg",
+          "xs": "https://statics.basalam.com/public/vendor/cover/AEEd7/12-02/BTvVkFaBDkfYePBSOXSoADiTJVnHJiMU9ZUd7QVWEuxfVmxLew.jpg",
+          "sm": "https://statics.basalam.com/public/vendor/cover/AEEd7/12-02/BTvVkFaBDkfYePBSOXSoADiTJVnHJiMU9ZUd7QVWEuxfVmxLew.jpg",
+          "md": "https://statics.basalam.com/public/vendor/cover/AEEd7/12-02/BTvVkFaBDkfYePBSOXSoADiTJVnHJiMU9ZUd7QVWEuxfVmxLew.jpg",
+          "lg": "https://statics.basalam.com/public/vendor/cover/AEEd7/12-02/BTvVkFaBDkfYePBSOXSoADiTJVnHJiMU9ZUd7QVWEuxfVmxLew.jpg"
+        }
+      ],
+      "available_cities": null,
+      "summary": "فروشگاه رزیدنت فعالیت خود را در حوزه عینک آفتابی به صورت تخصصی از سال 90 شروع کرده است و دارای 12 سال سابقه کار میباشد\nاین کسب و کار از صفر شروع شده و الان خدارو شکر با حمایت های شما تیم عینک رزیدنت وارد کننده مستقیم انواع مدل و برند عینک آفتابی طبی و رنج قیمتی ویژه که هر فردی با هر بودجه ای توان خرید رو داشته باشه و دست خالی از غرفه ما بیرون نره\nیکی از مزایا عینک رزیدنت نسبت به رقبا ارسال رایگان به کل کشور بدون توجه به مبلغ خرید چه 50 هزار تومان چه 10 میلیون تومان ارسال شما از غرفه ما به کل کشور کاملا رایگانه👌\nداخل گفتگو پیام های شما زیر 15 دقیقه پاسخ داده میشه و راهنمایی لازم بهتون داده میشه \n",
+      "status": {
+        "name": "فعال",
+        "value": 2987,
+        "description": null
+      },
+      "city": {
+        "name": "تهران",
+        "value": 2052,
+        "province": {
+          "name": "تهران",
+          "value": 10,
+          "description": null
+        }
+      },
+      "category_type": [
+        {
+          "name": "مغازه دار",
+          "value": 3147,
+          "description": null
+        }
+      ],
+      "user": {
+        "id": 3049746,
+        "hash_id": "AEEd7",
+        "username": null,
+        "name": "عینک رزیدنت  (ارسال رایگان)",
+        "avatar": {
+          "id": 15682891,
+          "original": "https://statics.basalam.com/public/users/AEEd7/12-03/xCAi7u5yURCe6Cw8qvQc1RWznnLkYeh5KnWsW6vDvPeukrRBU2.jpg",
+          "xs": "https://statics.basalam.com/public/users/AEEd7/12-03/xCAi7u5yURCe6Cw8qvQc1RWznnLkYeh5KnWsW6vDvPeukrRBU2.jpg",
+          "sm": "https://statics.basalam.com/public/users/AEEd7/12-03/xCAi7u5yURCe6Cw8qvQc1RWznnLkYeh5KnWsW6vDvPeukrRBU2.jpg",
+          "md": "https://statics.basalam.com/public/users/AEEd7/12-03/xCAi7u5yURCe6Cw8qvQc1RWznnLkYeh5KnWsW6vDvPeukrRBU2.jpg",
+          "lg": "https://statics.basalam.com/public/users/AEEd7/12-03/xCAi7u5yURCe6Cw8qvQc1RWznnLkYeh5KnWsW6vDvPeukrRBU2.jpg"
+        },
+        "marked_type": null,
+        "user_follower_count": 9483,
+        "user_following_count": 1254,
+        "gender": {
+          "name": "مرد",
+          "value": 3265,
+          "description": null
+        },
+        "bio": "🔴ارسال رایگان  به کل ایران 🔴\nصاحب امتیاز برند رزیدنت\nوارد کننده مستقیم  و بدون واسطه انواع عینک آفتابی و طبی\nدارای نماد اعتماد الکترونیک",
+        "city": {
+          "name": "تهران",
+          "value": 2052,
+          "province": {
+            "name": "تهران",
+            "value": 10,
+            "description": null
+          }
+        },
+        "created_at": "2021-05-31T19:10:32+04:30",
+        "last_activity": "2026-06-03T16:19:23+03:30",
+        "referral_journey_enum": null,
+        "is_banned_in_social": false,
+        "ban_user": {},
+        "vendor": null
+      },
+      "is_active": true,
+      "notice": "🔴ارسال رایگان به کل ایران🔴\nتمامی عکس ها و فیلم ها توسط تیم رزیدنت گرفته شده و جرنالی نیست\nخرید شما مستقیم و بدون واسطه با کمترین قیمت ممکن است\nما اماده پاسخ گویی به تمام سوالات شما داخل گفتگو و چت هستیم پیام های شما فورا پاسخ داده میشه❤️",
+      "gallery": [],
+      "product_count": 516,
+      "free_shipping_to_iran": null,
+      "free_shipping_to_same_city": null,
+      "about_your_life": null,
+      "about_your_place": null,
+      "worth_buy": null,
+      "telegram_id": null,
+      "telegram_channel": null,
+      "instagram": null,
+      "eitaa": null,
+      "order_count": null,
+      "last_activity": "2026-06-03T16:19:23+03:30",
+      "created_at": "2021-05-31T19:33:15+04:30",
+      "elapsed_time_from_creation": "P5Y0M4DT0H53M23S",
+      "score": 0,
+      "video": null,
+      "shipping_methods": [
+        {
+          "name": "پشت پیشتاز",
+          "value": 3198,
+          "description": null
+        },
+        {
+          "name": "پشت سفارشی",
+          "value": 3197,
+          "description": null
+        },
+        {
+          "name": "پیک موتوری",
+          "value": 3259,
+          "description": null
+        }
+      ],
+      "product_sort_type": {
+        "name": "به ترتیب پرفروش ترین محصولات",
+        "value": 6050,
+        "description": null
+      },
+      "home_tab_settings": [
+        {
+          "name": "banners",
+          "order": 1,
+          "is_active": true,
+          "extra_data": null
+        },
+        {
+          "name": "highlights",
+          "order": 2,
+          "is_active": true,
+          "extra_data": null
+        },
+        {
+          "name": "notice",
+          "order": 3,
+          "is_active": true,
+          "extra_data": null
+        },
+        {
+          "name": "shelves",
+          "order": 4,
+          "is_active": true,
+          "extra_data": null
+        },
+        {
+          "name": "coupons",
+          "order": 5,
+          "is_active": true,
+          "extra_data": null
+        },
+        {
+          "name": "summary",
+          "order": 6,
+          "is_active": true,
+          "extra_data": null
+        },
+        {
+          "name": "city",
+          "order": 7,
+          "is_active": true,
+          "extra_data": null
+        },
+        {
+          "name": "video",
+          "order": 8,
+          "is_active": true,
+          "extra_data": null
+        },
+        {
+          "name": "channels",
+          "order": 9,
+          "is_active": true,
+          "extra_data": null
+        },
+        {
+          "name": "products",
+          "order": 10,
+          "is_active": true,
+          "extra_data": {
+            "shelf_id": 230640
+          }
+        },
+        {
+          "name": "main_products",
+          "order": 11,
+          "is_active": true,
+          "extra_data": null
+        }
+      ],
+      "shipping_version": 2
+    },
+    "summary": null,
+    "category": {
+      "id": 1,
+      "title": "دسته بندی تستی",
+      "parent": null
+    },
+    "category_list": [
+      {
+        "id": 1,
+        "title": "دسته‌بندی نشده",
+        "slug": "uncategorized"
+      }
+    ],
+    "inventory": 4,
+    "net_weight": 0,
+    "net_weight_decimal": 0,
+    "created_at": "2026-07-04T10:49:35.090Z",
+    "updated_at": "2026-07-04T10:49:35.090Z",
+    "description": "این یک متن تستی است",
+    "is_saleable": true,
+    "is_showable": true,
+    "is_available": true,
+    "shipping_area": null,
+    "packaged_weight": 100,
+    "preparation_day": 4,
+    "attribute_groups": [
+      {
+        "title": "ویژگی‌ها",
+        "attributes": [
+          {
+            "id": 1,
+            "unit": "",
+            "type": {
+              "name": "متن",
+              "value": 1,
+              "description": null
+            },
+            "title": "برند",
+            "value": "برند تستی",
+            "selected_values": null,
+            "required": true
+          }
+        ]
+      }
+    ],
+    "is_free_shipping": false,
+    "location_deployment": {
+      "name": "ارسال توسط غرفه دار",
+      "value": 3017,
+      "description": null
+    },
+    "is_product_for_revision": false,
+    "has_selectable_variation": false,
+    "revision": null,
+    "view_count": 0,
+    "can_add_to_cart": true,
+    "review_count": 0,
+    "rating": 0,
+    "navigation": {
+      "slug": "product",
+      "title": "محصول",
+      "categoryIds": [
+        1
+      ],
+      "parent": null
+    },
+    "variants": null,
+    "variants_selected_index": null,
+    "shipping_data": {
+      "illegal_for_iran": false,
+      "illegal_for_same_city": false
+    },
+    "free_shipping": {
+      "result": false,
+      "meta_data": {
+        "illegals": {
+          "from_iran": false,
+          "from_same_city": false
+        },
+        "limits": {
+          "to_iran": null,
+          "to_same_city": null
+        }
+      }
+    },
+    "allow_category_change": null,
+    "unit_quantity": 1,
+    "unit_type": {
+      "name": "عددی",
+      "value": 6304,
+      "description": null
+    },
+    "sku": null,
+    "discount": null,
+    "packaging_dimensions": null,
+    "is_wholesale": false
   }
 ]

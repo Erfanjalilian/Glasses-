@@ -1,9 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { useCart } from "@/app/context/CartContext";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
+import { useAuth } from "@/app/context/AuthContext";
 
 function formatPrice(value: number) {
   return value.toLocaleString("fa-IR");
@@ -11,6 +14,9 @@ function formatPrice(value: number) {
 
 export default function CartPage() {
   const router = useRouter();
+  const { isAuthenticated } = useAuth();
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
   const { items, removeFromCart, updateQuantity, clearCart, getTotalPrice, getTotalItems } = useCart();
 
   const handleQuantityChange = (productId: number, newQuantity: number) => {
@@ -21,9 +27,51 @@ export default function CartPage() {
     }
   };
 
-  const handleCheckout = () => {
-    // TODO: Implement checkout functionality
-    alert("در حال انتقال به صفحه پرداخت...");
+  const handleCheckout = async () => {
+    if (isProcessing) return;
+
+    // کاربر باید وارد حساب خود شده باشد
+    if (!isAuthenticated) {
+      router.push("/login");
+      return;
+    }
+
+    setPaymentError(null);
+    setIsProcessing(true);
+
+    try {
+      const response = await fetch("/api/payment/request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          cart: items.map(({ product, quantity }) => ({
+            productId: product.id,
+            quantity,
+          })),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success && data.data?.paymentUrl) {
+        // سفارش در سرور ثبت شد؛ سبد خرید را پاک می‌کنیم
+        clearCart();
+        // انتقال به درگاه پرداخت زرین‌پال
+        window.location.href = data.data.paymentUrl;
+        return;
+      }
+
+      const message = data.message || "خطا در ایجاد سفارش";
+      if (response.status === 401) {
+        router.push("/login");
+        return;
+      }
+      setPaymentError(message);
+    } catch {
+      setPaymentError("خطا در اتصال به سرور، لطفاً دوباره تلاش کنید");
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   if (items.length === 0) {
@@ -227,11 +275,25 @@ export default function CartPage() {
                 * هزینه ارسال سفارش‌های بالای ۵۰۰,۰۰۰ تومان رایگان می‌باشد
               </p>
               
+              {paymentError && (
+                <p className="mt-4 text-sm text-red-500 bg-red-50 rounded-lg p-3">
+                  {paymentError}
+                </p>
+              )}
+
               <button
                 onClick={handleCheckout}
-                className="w-full mt-6 bg-teal-600 text-white py-3 rounded-xl font-semibold hover:bg-teal-700 transition active:scale-95"
+                disabled={isProcessing}
+                className="w-full mt-6 bg-teal-600 text-white py-3 rounded-xl font-semibold hover:bg-teal-700 transition active:scale-95 disabled:opacity-60 disabled:active:scale-100 flex items-center justify-center gap-2"
               >
-                ادامه فرآیند خرید
+                {isProcessing ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    در حال اتصال به درگاه پرداخت...
+                  </>
+                ) : (
+                  "ادامه فرآیند خرید"
+                )}
               </button>
               
               <Link

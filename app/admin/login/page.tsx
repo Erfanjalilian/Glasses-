@@ -154,9 +154,7 @@ export default function AdminLoginPage() {
                   )}
                 </button>
               </div>
-              <p className="mt-1 text-xs text-gray-400 text-left">
-                رمز عبور: 1383
-              </p>
+              
             </div>
 
             {/* Submit Button */}
