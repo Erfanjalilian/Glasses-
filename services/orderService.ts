@@ -1,4 +1,4 @@
-import { Order, OrderItemSnapshot, OrderStatus } from "@/types/order";
+import { Order, OrderItemSnapshot, OrderStatus, ShippingMethod } from "@/types/order";
 import { generateId, readJsonFile, writeJsonFile } from "./jsonStore";
 
 const ORDERS_FILE = "orders.json";
@@ -15,6 +15,13 @@ export async function getOrderById(id: number): Promise<Order | null> {
 export interface CreateOrderData {
   userId: number;
   items: OrderItemSnapshot[];
+  /** مبلغ کل اقلام سفارش (بدون هزینه ارسال) به تومان */
+  itemsTotalToman: number;
+  /** روش ارسال انتخاب‌شده */
+  shippingMethod: ShippingMethod;
+  /** هزینه ارسال به تومان */
+  shippingCostToman: number;
+  /** مبلغ کل سفارش (اقلام + هزینه ارسال) به تومان */
   totalToman: number;
 }
 
@@ -26,6 +33,9 @@ export async function createOrder(data: CreateOrderData): Promise<Order> {
     id: generateId(orders),
     userId: data.userId,
     items: data.items,
+    itemsTotalToman: data.itemsTotalToman,
+    shippingMethod: data.shippingMethod,
+    shippingCostToman: data.shippingCostToman,
     totalToman: data.totalToman,
     status: "PENDING",
     createdAt: now,

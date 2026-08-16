@@ -7,6 +7,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "@/app/context/AuthContext";
+import {
+  SHIPPING_METHODS,
+  getShippingCost,
+  COURIER_PHONE,
+  COURIER_PHONE_FA,
+} from "@/constants/shipping";
+import type { ShippingMethod } from "@/types/order";
 
 function formatPrice(value: number) {
   return value.toLocaleString("fa-IR");
@@ -17,7 +24,12 @@ export default function CartPage() {
   const { isAuthenticated } = useAuth();
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("TIPAX");
   const { items, removeFromCart, updateQuantity, clearCart, getTotalPrice, getTotalItems } = useCart();
+
+  const itemsTotal = getTotalPrice();
+  const shippingCost = getShippingCost(shippingMethod);
+  const totalAmount = itemsTotal + shippingCost;
 
   const handleQuantityChange = (productId: number, newQuantity: number) => {
     if (newQuantity < 1) {
@@ -48,6 +60,7 @@ export default function CartPage() {
             productId: product.id,
             quantity,
           })),
+          shippingMethod,
         }),
       });
 
@@ -250,30 +263,89 @@ export default function CartPage() {
           <div className="lg:w-96">
             <div className="bg-white rounded-2xl shadow-sm p-6 sticky top-24">
               <h2 className="text-xl font-bold text-gray-900 mb-4">
+                روش ارسال
+              </h2>
+
+              {/* Shipping Method Selector */}
+              <div className="space-y-3 mb-6">
+                {SHIPPING_METHODS.map((method) => {
+                  const selected = shippingMethod === method.id;
+                  return (
+                    <label
+                      key={method.id}
+                      className={`flex items-start gap-3 border-2 rounded-xl p-3 cursor-pointer transition ${
+                        selected
+                          ? "border-teal-600 bg-teal-50"
+                          : "border-gray-200 hover:border-gray-300"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="shippingMethod"
+                        value={method.id}
+                        checked={selected}
+                        onChange={() => setShippingMethod(method.id)}
+                        className="mt-1 accent-teal-600"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-gray-900 text-sm">
+                            {method.title}
+                          </span>
+                          <span className="text-sm font-bold text-teal-600 whitespace-nowrap">
+                            {method.id === "COURIER"
+                              ? "تماس بگیرید"
+                              : `${formatPrice(method.costToman)} تومان`}
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-500 mt-1">
+                          {method.description}
+                        </p>
+                        {method.id === "COURIER" && (
+                          <p className="text-xs text-gray-600 mt-2 bg-amber-50 border border-amber-200 rounded-lg p-2">
+                            فقط برای <span className="font-semibold">تهران و شهر کرج</span> — برای
+                            هماهنگی با شماره{" "}
+                            <a
+                              href={`tel:${COURIER_PHONE}`}
+                              dir="ltr"
+                              className="font-bold text-teal-700 hover:underline"
+                            >
+                              {COURIER_PHONE_FA}
+                            </a>{" "}
+                            تماس بگیرید
+                          </p>
+                        )}
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+
+              <h2 className="text-xl font-bold text-gray-900 mb-4">
                 خلاصه سفارش
               </h2>
-              
+
               <div className="space-y-3 border-b border-gray-200 pb-4">
                 <div className="flex justify-between text-gray-600">
                   <span>قیمت کل ({getTotalItems()} محصول):</span>
-                  <span>{formatPrice(getTotalPrice())} تومان</span>
+                  <span>{formatPrice(itemsTotal)} تومان</span>
                 </div>
                 <div className="flex justify-between text-gray-600">
                   <span>هزینه ارسال:</span>
-                  <span className="text-green-600">رایگان</span>
+                  <span className={shippingMethod === "COURIER" ? "text-gray-600" : "text-teal-600"}>
+                    {shippingMethod === "COURIER"
+                      ? "پس از هماهنگی تلفنی"
+                      : `${formatPrice(shippingCost)} تومان`}
+                  </span>
                 </div>
               </div>
-              
+
               <div className="flex justify-between mt-4 pt-2">
                 <span className="text-lg font-bold text-gray-900">مبلغ قابل پرداخت:</span>
                 <span className="text-2xl font-bold text-teal-600">
-                  {formatPrice(getTotalPrice())} تومان
+                  {formatPrice(totalAmount)} تومان
                 </span>
               </div>
-              
-              <p className="text-xs text-gray-500 mt-3">
-                * هزینه ارسال سفارش‌های بالای ۵۰۰,۰۰۰ تومان رایگان می‌باشد
-              </p>
               
               {paymentError && (
                 <p className="mt-4 text-sm text-red-500 bg-red-50 rounded-lg p-3">

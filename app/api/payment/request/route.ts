@@ -8,6 +8,8 @@ import {
   updatePaymentStatus,
 } from "@/services/paymentService";
 import { readProducts } from "@/app/api/products/products-data";
+import { getShippingCost } from "@/constants/shipping";
+import type { ShippingMethod } from "@/types/order";
 import {
   buildStartPayUrl,
   extractZarinpalError,
@@ -27,6 +29,15 @@ function parsePositiveId(value: unknown): number | null {
     return parseInt(value, 10);
   }
   return null;
+}
+
+/** اعتبارسنجی روش ارسال ارسالی از سمت کلاینت */
+function parseShippingMethod(value: unknown): ShippingMethod | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const valid: ShippingMethod[] = ["TIPAX", "POST", "COURIER"];
+  return (valid as string[]).includes(value) ? (value as ShippingMethod) : null;
 }
 
 interface CartLineInput {
@@ -111,6 +122,15 @@ export async function POST(request: NextRequest) {
 
       const products = await readProducts();
 
+      // اعتبارسنجی روش ارسال — هزینه ارسال هرگز از کلاینت پذیرفته نمی‌شود
+      const shippingMethod = parseShippingMethod(body.shippingMethod);
+      if (shippingMethod === null) {
+        return NextResponse.json(
+          { success: false, message: "روش ارسال نامعتبر است" },
+          { status: 400 }
+        );
+      }
+
       const lines: CartLineInput[] = [];
       for (const item of cart) {
         const candidate = item as { productId?: unknown; quantity?: unknown };
@@ -126,7 +146,7 @@ export async function POST(request: NextRequest) {
       }
 
       const orderedItems = [];
-      let totalToman = 0;
+      let itemsTotalToman = 0;
 
       for (const line of lines) {
         const product =
@@ -139,7 +159,7 @@ export async function POST(request: NextRequest) {
         }
 
         const unitPriceToman = product.price;
-        totalToman += unitPriceToman * line.quantity;
+        itemsTotalToman += unitPriceToman * line.quantity;
 
         orderedItems.push({
           productId: product.id,
@@ -149,9 +169,15 @@ export async function POST(request: NextRequest) {
         });
       }
 
+      const shippingCostToman = getShippingCost(shippingMethod);
+      const totalToman = itemsTotalToman + shippingCostToman;
+
       order = await createOrder({
         userId: user.id,
         items: orderedItems,
+        itemsTotalToman,
+        shippingMethod,
+        shippingCostToman,
         totalToman,
       });
     }

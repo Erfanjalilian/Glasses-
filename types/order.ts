@@ -1,5 +1,8 @@
 export type OrderStatus = "PENDING" | "PAID" | "CANCELED" | "FAILED";
 
+/** روش ارسال سفارش: تیپاکس، پست یا پیک (فقط تهران و کرج) */
+export type ShippingMethod = "TIPAX" | "POST" | "COURIER";
+
 export interface OrderItemSnapshot {
   productId: number;
   title: string;
@@ -12,7 +15,13 @@ export interface Order {
   id: number;
   userId: number;
   items: OrderItemSnapshot[];
-  /** مبلغ کل سفارش به تومان */
+  /** مبلغ کل اقلام سفارش (بدون هزینه ارسال) به تومان */
+  itemsTotalToman: number;
+  /** روش ارسال انتخاب‌شده */
+  shippingMethod: ShippingMethod;
+  /** هزینه ارسال به تومان */
+  shippingCostToman: number;
+  /** مبلغ کل سفارش (اقلام + هزینه ارسال) به تومان */
   totalToman: number;
   status: OrderStatus;
   createdAt: string;

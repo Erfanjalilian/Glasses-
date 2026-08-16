@@ -3,6 +3,10 @@ import { CheckCircle2, Home, Package } from "lucide-react";
 import { getCurrentUser } from "@/services/authService";
 import { getOrderById } from "@/services/orderService";
 import { getPaymentsByOrderId } from "@/services/paymentService";
+import {
+  getShippingTitle,
+  COURIER_PHONE_FA,
+} from "@/constants/shipping";
 
 function formatPrice(value: number) {
   return value.toLocaleString("fa-IR");
@@ -58,12 +62,36 @@ export default async function PaymentSuccessPage({
                 {formatPrice(order.totalToman)} تومان
               </span>
             </div>
+            <div className="flex justify-between items-center">
+              <span className="text-gray-600 text-sm">روش ارسال</span>
+              <span className="font-bold text-gray-900">
+                {getShippingTitle(order.shippingMethod)}
+              </span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-gray-600 text-sm">هزینه ارسال</span>
+              <span className="font-bold text-gray-900">
+                {order.shippingCostToman > 0
+                  ? `${formatPrice(order.shippingCostToman)} تومان`
+                  : "پس از هماهنگی تلفنی"}
+              </span>
+            </div>
             {refId && (
               <div className="flex justify-between items-center">
                 <span className="text-gray-600 text-sm">کد پیگیری (Ref ID)</span>
                 <span className="font-bold text-teal-600" dir="ltr">
                   {refId}
                 </span>
+              </div>
+            )}
+            {order.shippingMethod === "COURIER" && (
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-gray-700 leading-6">
+                ارسال با پیک فقط برای <span className="font-semibold">تهران و شهر کرج</span> انجام
+                می‌شود. برای هماهنگی با شماره{" "}
+                <span className="font-bold text-teal-700" dir="ltr">
+                  {COURIER_PHONE_FA}
+                </span>{" "}
+                تماس بگیرید.
               </div>
             )}
           </div>
