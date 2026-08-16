@@ -374,7 +374,7 @@ export default function Header() {
                     <div className="flex-1">
                       <p className="text-sm font-medium text-gray-900">{product.title}</p>
                       <p className="text-xs text-gray-500">
-                        {product.primary_price.toLocaleString()} تومان
+                        {(product.primary_price * 10).toLocaleString()} ریال
                       </p>
                     </div>
                   </Link>
@@ -482,7 +482,7 @@ export default function Header() {
                       <div className="flex-1">
                         <p className="text-sm font-medium text-gray-900">{product.title}</p>
                         <p className="text-xs text-gray-500">
-                          {product.primary_price.toLocaleString()} تومان
+                          {(product.primary_price * 10).toLocaleString()} ریال
                         </p>
                       </div>
                     </Link>

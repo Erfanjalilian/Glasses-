@@ -401,9 +401,9 @@ export default function ProductManagementPage() {
     }
   };
 
-  // Format price
+  // Format price (Toman → Rial for display)
   const formatPrice = (price: number) => {
-    return price.toLocaleString('fa-IR') + ' تومان';
+    return Math.round(price * 10).toLocaleString('fa-IR') + ' ریال';
   };
 
   // Format date

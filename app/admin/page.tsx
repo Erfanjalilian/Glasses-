@@ -97,7 +97,7 @@ export default function AdminDashboard() {
     },
     {
       label: 'فروش کل',
-      value: stats.totalSales > 0 ? `${stats.totalSales.toLocaleString('fa-IR')} تومان` : '۰ تومان',
+      value: stats.totalSales > 0 ? `${(stats.totalSales * 10).toLocaleString('fa-IR')} ریال` : '۰ ریال',
       icon: DollarSign,
       bgColor: 'bg-yellow-50',
       textColor: 'text-yellow-600',

@@ -15,9 +15,9 @@ type Props = {
   params: Promise<{ id: string }>;
 };
 
-// Persian number formatter
+// Toman → Rial formatter (ذخیره‌سازی به تومان، نمایش به ریال)
 function formatPrice(value: number) {
-  return value.toLocaleString("fa-IR");
+  return Math.round(value * 10).toLocaleString("fa-IR");
 }
 
 export default async function ProductDetailPage({ params }: Props) {
@@ -119,21 +119,21 @@ export default async function ProductDetailPage({ params }: Props) {
                   <div className="space-y-2">
                     <div className="flex items-center gap-3 flex-wrap">
                       <span className="text-3xl font-bold text-teal-600">
-                        {formatPrice(product.price)} تومان
+                        {formatPrice(product.price)} ریال
                       </span>
                       <span className="text-lg text-gray-400 line-through">
-                        {formatPrice(product.primary_price)} تومان
+                        {formatPrice(product.primary_price)} ریال
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-green-600 bg-green-50 text-sm px-2 py-1 rounded-full">
-                        صرفه‌جویی {formatPrice(savings)} تومان
+                        صرفه‌جویی {formatPrice(savings)} ریال
                       </span>
                     </div>
                   </div>
                 ) : (
                   <span className="text-3xl font-bold text-teal-600">
-                    {formatPrice(product.price)} تومان
+                    {formatPrice(product.price)} ریال
                   </span>
                 )}
               </div>
@@ -167,7 +167,7 @@ export default async function ProductDetailPage({ params }: Props) {
                     <svg className="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
-                    <span>ارسال رایگان برای سفارشات بالای ۵۰۰ هزار تومان</span>
+                    <span>ارسال رایگان برای سفارشات بالای ۵ میلیون ریال</span>
                   </li>
                 </ul>
               </div>
@@ -230,7 +230,7 @@ export default async function ProductDetailPage({ params }: Props) {
                         {hasDiscount(relatedProduct) ? (
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="text-teal-700 font-bold text-sm">
-                              {formatPrice(relatedProduct.price)} تومان
+                              {formatPrice(relatedProduct.price)} ریال
                             </span>
                             <span className="text-gray-400 text-xs line-through">
                               {formatPrice(relatedProduct.primary_price)}
@@ -238,7 +238,7 @@ export default async function ProductDetailPage({ params }: Props) {
                           </div>
                         ) : (
                           <span className="text-teal-700 font-bold text-sm">
-                            {formatPrice(relatedProduct.price)} تومان
+                            {formatPrice(relatedProduct.price)} ریال
                           </span>
                         )}
                       </div>

@@ -10,7 +10,8 @@ type Props = {
 };
 
 function formatPrice(value: number) {
-  return value.toLocaleString("fa-IR");
+  // Toman → Rial (ذخیره‌سازی به تومان، نمایش به ریال)
+  return Math.round(value * 10).toLocaleString("fa-IR");
 }
 
 export default function ProductActions({ product }: Props) {
@@ -92,7 +93,7 @@ export default function ProductActions({ product }: Props) {
       {/* Total Price */}
       {quantity > 1 && (
         <div className="text-sm text-gray-500">
-          جمع: <span className="font-bold text-teal-600">{formatPrice(totalPrice)}</span> تومان
+          جمع: <span className="font-bold text-teal-600">{formatPrice(totalPrice)}</span> ریال
         </div>
       )}
 

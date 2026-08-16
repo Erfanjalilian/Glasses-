@@ -33,7 +33,8 @@ interface ProductItem {
 }
 
 function formatPrice(value: number) {
-  return value.toLocaleString("fa-IR");
+  // Toman → Rial (ذخیره‌سازی به تومان، نمایش به ریال)
+  return Math.round(value * 10).toLocaleString("fa-IR");
 }
 
 export default function SelectedSaleItems() {
@@ -250,18 +251,18 @@ export default function SelectedSaleItems() {
                   <div className="mt-8 text-center">
                     {hasRealDiscount && (
                       <div className="text-[18px] text-[#0a8d97] line-through">
-                        تومان {formatPrice(originalPrice)}
+                        ریال {formatPrice(originalPrice)}
                       </div>
                     )}
                     
                     <div className={`text-[20px] font-extrabold ${hasRealDiscount ? 'text-[#c51b4f]' : 'text-[#2f2f2f]'}`}>
-                      تومان {formatPrice(currentPrice)}
+                      ریال {formatPrice(currentPrice)}
                     </div>
                     
                     {/* Show payment plan for expensive items (optional) */}
                     {currentPrice > 5000000 && (
                       <div className="text-xs text-gray-500 mt-1">
-                        {Math.ceil(currentPrice / 12).toLocaleString("fa-IR")} تومان × ۱۲ قسط
+                        {Math.ceil((currentPrice * 10) / 12).toLocaleString("fa-IR")} ریال × ۱۲ قسط
                       </div>
                     )}
                   </div>

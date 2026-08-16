@@ -59,7 +59,7 @@ export default async function PaymentSuccessPage({
             <div className="flex justify-between items-center">
               <span className="text-gray-600 text-sm">مبلغ پرداخت‌شده</span>
               <span className="font-bold text-gray-900">
-                {formatPrice(order.totalToman)} تومان
+                {formatPrice(order.totalToman * 10)} ریال
               </span>
             </div>
             <div className="flex justify-between items-center">
@@ -71,9 +71,11 @@ export default async function PaymentSuccessPage({
             <div className="flex justify-between items-center">
               <span className="text-gray-600 text-sm">هزینه ارسال</span>
               <span className="font-bold text-gray-900">
-                {order.shippingCostToman > 0
-                  ? `${formatPrice(order.shippingCostToman)} تومان`
-                  : "پس از هماهنگی تلفنی"}
+                {order.shippingMethod === "COURIER"
+                  ? "پس‌کرایه"
+                  : order.shippingCostToman > 0
+                  ? `${formatPrice(order.shippingCostToman * 10)} ریال`
+                  : "رایگان"}
               </span>
             </div>
             {refId && (
@@ -87,7 +89,8 @@ export default async function PaymentSuccessPage({
             {order.shippingMethod === "COURIER" && (
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-gray-700 leading-6">
                 ارسال با پیک فقط برای <span className="font-semibold">تهران و شهر کرج</span> انجام
-                می‌شود. برای هماهنگی با شماره{" "}
+                می‌شود و هزینه آن <span className="font-semibold">پس‌کرایه</span> است (در زمان تحویل
+                پرداخت می‌شود). برای هماهنگی با شماره{" "}
                 <span className="font-bold text-teal-700" dir="ltr">
                   {COURIER_PHONE_FA}
                 </span>{" "}

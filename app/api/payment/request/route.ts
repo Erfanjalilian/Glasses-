@@ -40,6 +40,66 @@ function parseShippingMethod(value: unknown): ShippingMethod | null {
   return (valid as string[]).includes(value) ? (value as ShippingMethod) : null;
 }
 
+interface ParsedShippingAddress {
+  recipientName: string;
+  recipientPhone: string;
+  address: string;
+  postalCode: string | null;
+  email: string | null;
+}
+
+function parseOptionalString(value: unknown): string | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+/** اعتبارسنجی اطلاعات گیرنده و آدرس ارسال (کد پستی و ایمیل اختیاری هستند) */
+function parseShippingAddress(
+  value: unknown
+):
+  | { ok: true; data: ParsedShippingAddress }
+  | { ok: false; message: string } {
+  if (!value || typeof value !== "object") {
+    return { ok: false, message: "اطلاعات گیرنده و آدرس ارسال را وارد کنید" };
+  }
+  const raw = value as Record<string, unknown>;
+
+  const recipientName = parseOptionalString(raw.recipientName);
+  if (!recipientName) {
+    return { ok: false, message: "نام و نام خانوادگی گیرنده را وارد کنید" };
+  }
+
+  const recipientPhone = parseOptionalString(raw.recipientPhone);
+  if (!recipientPhone) {
+    return { ok: false, message: "شماره تماس گیرنده را وارد کنید" };
+  }
+  if (!/^09\d{9}$/.test(recipientPhone)) {
+    return {
+      ok: false,
+      message: "شماره تماس گیرنده معتبر نیست (مثال: 09123456789)",
+    };
+  }
+
+  const address = parseOptionalString(raw.address);
+  if (!address) {
+    return { ok: false, message: "آدرس دقیق گیرنده را وارد کنید" };
+  }
+
+  const postalCode = parseOptionalString(raw.postalCode);
+  const email = parseOptionalString(raw.email);
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { ok: false, message: "ایمیل واردشده معتبر نیست" };
+  }
+
+  return {
+    ok: true,
+    data: { recipientName, recipientPhone, address, postalCode, email },
+  };
+}
+
 interface CartLineInput {
   productId: number;
   quantity: number;
@@ -131,6 +191,15 @@ export async function POST(request: NextRequest) {
         );
       }
 
+      // اعتبارسنجی اطلاعات گیرنده و آدرس ارسال
+      const shippingAddress = parseShippingAddress(body.shippingAddress);
+      if (!shippingAddress.ok) {
+        return NextResponse.json(
+          { success: false, message: shippingAddress.message },
+          { status: 400 }
+        );
+      }
+
       const lines: CartLineInput[] = [];
       for (const item of cart) {
         const candidate = item as { productId?: unknown; quantity?: unknown };
@@ -169,7 +238,7 @@ export async function POST(request: NextRequest) {
         });
       }
 
-      const shippingCostToman = getShippingCost(shippingMethod);
+      const shippingCostToman = getShippingCost(shippingMethod, itemsTotalToman);
       const totalToman = itemsTotalToman + shippingCostToman;
 
       order = await createOrder({
@@ -178,6 +247,7 @@ export async function POST(request: NextRequest) {
         itemsTotalToman,
         shippingMethod,
         shippingCostToman,
+        shippingAddress: shippingAddress.data,
         totalToman,
       });
     }

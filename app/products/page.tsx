@@ -17,7 +17,8 @@ type Props = {
 };
 
 function formatPrice(value: number) {
-  return value.toLocaleString("fa-IR");
+  // Toman → Rial (ذخیره‌سازی به تومان، نمایش به ریال)
+  return Math.round(value * 10).toLocaleString("fa-IR");
 }
 
 export default async function Page({ searchParams }: Props) {
@@ -167,15 +168,15 @@ export default async function Page({ searchParams }: Props) {
                           {hasDiscount(product) ? (
                             <>
                               <span className="text-teal-700 font-bold text-sm md:text-base">
-                                {formatPrice(product.price)} تومان
+                                {formatPrice(product.price)} ریال
                               </span>
                               <span className="text-gray-400 text-xs line-through">
-                                {formatPrice(product.primary_price)} تومان
+                                {formatPrice(product.primary_price)} ریال
                               </span>
                             </>
                           ) : (
                             <span className="text-teal-700 font-bold text-sm md:text-base">
-                              {formatPrice(product.price)} تومان
+                              {formatPrice(product.price)} ریال
                             </span>
                           )}
                         </div>

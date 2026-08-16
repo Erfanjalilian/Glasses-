@@ -1,35 +1,21 @@
 "use client";
 
-import { useState } from "react";
 import { useCart } from "@/app/context/CartContext";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
 import { useAuth } from "@/app/context/AuthContext";
-import {
-  SHIPPING_METHODS,
-  getShippingCost,
-  COURIER_PHONE,
-  COURIER_PHONE_FA,
-} from "@/constants/shipping";
-import type { ShippingMethod } from "@/types/order";
+import { FREE_SHIPPING_THRESHOLD_TOMAN } from "@/constants/shipping";
 
 function formatPrice(value: number) {
-  return value.toLocaleString("fa-IR");
+  // Toman → Rial (ذخیره‌سازی به تومان، نمایش به ریال)
+  return Math.round(value * 10).toLocaleString("fa-IR");
 }
 
 export default function CartPage() {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [paymentError, setPaymentError] = useState<string | null>(null);
-  const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("TIPAX");
   const { items, removeFromCart, updateQuantity, clearCart, getTotalPrice, getTotalItems } = useCart();
-
-  const itemsTotal = getTotalPrice();
-  const shippingCost = getShippingCost(shippingMethod);
-  const totalAmount = itemsTotal + shippingCost;
 
   const handleQuantityChange = (productId: number, newQuantity: number) => {
     if (newQuantity < 1) {
@@ -39,52 +25,14 @@ export default function CartPage() {
     }
   };
 
-  const handleCheckout = async () => {
-    if (isProcessing) return;
-
+  const handleCheckout = () => {
     // کاربر باید وارد حساب خود شده باشد
     if (!isAuthenticated) {
       router.push("/login");
       return;
     }
-
-    setPaymentError(null);
-    setIsProcessing(true);
-
-    try {
-      const response = await fetch("/api/payment/request", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          cart: items.map(({ product, quantity }) => ({
-            productId: product.id,
-            quantity,
-          })),
-          shippingMethod,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok && data.success && data.data?.paymentUrl) {
-        // سفارش در سرور ثبت شد؛ سبد خرید را پاک می‌کنیم
-        clearCart();
-        // انتقال به درگاه پرداخت زرین‌پال
-        window.location.href = data.data.paymentUrl;
-        return;
-      }
-
-      const message = data.message || "خطا در ایجاد سفارش";
-      if (response.status === 401) {
-        router.push("/login");
-        return;
-      }
-      setPaymentError(message);
-    } catch {
-      setPaymentError("خطا در اتصال به سرور، لطفاً دوباره تلاش کنید");
-    } finally {
-      setIsProcessing(false);
-    }
+    // انتقال به صفحه تکمیل اطلاعات ارسال
+    router.push("/checkout");
   };
 
   if (items.length === 0) {
@@ -117,7 +65,12 @@ export default function CartPage() {
             className="inline-flex items-center gap-2 bg-teal-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-teal-700 transition"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
+              />
             </svg>
             مشاهده محصولات
           </Link>
@@ -126,10 +79,11 @@ export default function CartPage() {
     );
   }
 
+  const itemsTotal = getTotalPrice();
+
   return (
     <div dir="rtl" className="min-h-screen bg-gray-50 py-6 md:py-10">
       <div className="max-w-7xl mx-auto px-4">
-        
         {/* Page Title */}
         <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6">
           سبد خرید
@@ -151,20 +105,28 @@ export default function CartPage() {
                   <Link href={`/products/${product.id}`} className="sm:w-32 md:w-40">
                     <div className="relative aspect-square bg-gray-100 rounded-xl overflow-hidden">
                       <Image
-                        src={product.photo?.md || product.photo?.original || "/Images/product-placeholder.jpg"}
+                        src={
+                          product.photo?.md ||
+                          product.photo?.original ||
+                          "/Images/product-placeholder.jpg"
+                        }
                         alt={product.title}
                         fill
                         className="object-cover"
                       />
                       {product.price < product.primary_price && (
                         <div className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">
-                          {Math.round(((product.primary_price - product.price) / product.primary_price) * 100)}٪
+                          {Math.round(
+                            ((product.primary_price - product.price) /
+                              product.primary_price) *
+                              100
+                          )}
+                          ٪
                         </div>
                       )}
                     </div>
                   </Link>
-
-                  {/* Product Details */}
+{/* Product Details */}
                   <div className="flex-1 space-y-3">
                     <div>
                       <Link href={`/products/${product.id}`}>
@@ -172,7 +134,9 @@ export default function CartPage() {
                           {product.title}
                         </h3>
                       </Link>
-                      <p className="text-sm text-gray-500 mt-1">{product.vendor?.title || ""}</p>
+                      <p className="text-sm text-gray-500 mt-1">
+                        {product.vendor?.title || ""}
+                      </p>
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-4">
@@ -180,52 +144,49 @@ export default function CartPage() {
                       <div>
                         {product.price < product.primary_price ? (
                           <div className="space-y-1">
-                            <span className="text-xl font-bold text-teal-600">
-                              {formatPrice(product.price)} تومان
-                            </span>
-                            <span className="text-sm text-gray-400 line-through mr-2">
-                              {formatPrice(product.primary_price)} تومان
-                            </span>
+                            <del className="text-sm text-gray-400">
+                              {formatPrice(product.primary_price)} ریال
+                            </del>
+                            <p className="text-xl font-bold text-teal-600">
+                              {formatPrice(product.price)} ریال
+                            </p>
                           </div>
                         ) : (
-                          <span className="text-xl font-bold text-teal-600">
-                            {formatPrice(product.price)} تومان
-                          </span>
+                          <p className="text-xl font-bold text-gray-900">
+                            {formatPrice(product.price)} ریال
+                          </p>
                         )}
                       </div>
 
-                      {/* Quantity Selector */}
-                      <div className="flex items-center gap-3">
+                      {/* Quantity Controls */}
+                      <div className="flex items-center gap-2">
                         <button
-                          onClick={() => handleQuantityChange(product.id, quantity - 1)}
-                          className="w-8 h-8 rounded-full border border-gray-300 text-gray-600 hover:bg-gray-50 flex items-center justify-center transition"
-                          aria-label="کاهش تعداد"
-                        >
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
-                          </svg>
-                        </button>
-                        
-                        <span className="w-10 text-center font-semibold text-gray-800">
-                          {quantity}
-                        </span>
-                        
-                        <button
-                          onClick={() => handleQuantityChange(product.id, quantity + 1)}
-                          className="w-8 h-8 rounded-full border border-gray-300 text-gray-600 hover:bg-gray-50 flex items-center justify-center transition"
+                          onClick={() =>
+                            handleQuantityChange(product.id, quantity + 1)
+                          }
+                          className="w-9 h-9 flex items-center justify-center bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition font-bold text-lg"
                           aria-label="افزایش تعداد"
                         >
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                          </svg>
+                          +
+                        </button>
+                        <span className="w-10 text-center font-semibold text-gray-900">
+                          {quantity}
+                        </span>
+                        <button
+                          onClick={() =>
+                            handleQuantityChange(product.id, quantity - 1)
+                          }
+                          className="w-9 h-9 flex items-center justify-center bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition font-bold text-lg"
+                          aria-label="کاهش تعداد"
+                        >
+                          −
                         </button>
                       </div>
 
-                      {/* Subtotal & Remove */}
-                      <div className="text-right sm:text-left">
-                        <p className="text-sm text-gray-500">قیمت کل:</p>
+                      {/* Line Total */}
+                      <div className="text-left">
                         <p className="text-lg font-bold text-gray-900">
-                          {formatPrice(product.price * quantity)} تومان
+                          {formatPrice(product.price * quantity)} ریال
                         </p>
                       </div>
 
@@ -258,119 +219,47 @@ export default function CartPage() {
               </button>
             </div>
           </div>
-
-          {/* Order Summary */}
+{/* Order Summary */}
           <div className="lg:w-96">
-            <div className="bg-white rounded-2xl shadow-sm p-6 sticky top-24">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">
-                روش ارسال
-              </h2>
+            <div className="bg-white rounded-2xl shadow-sm p-6 lg:sticky lg:top-24 space-y-4">
+              <h2 className="text-xl font-bold text-gray-900">خلاصه سفارش</h2>
 
-              {/* Shipping Method Selector */}
-              <div className="space-y-3 mb-6">
-                {SHIPPING_METHODS.map((method) => {
-                  const selected = shippingMethod === method.id;
-                  return (
-                    <label
-                      key={method.id}
-                      className={`flex items-start gap-3 border-2 rounded-xl p-3 cursor-pointer transition ${
-                        selected
-                          ? "border-teal-600 bg-teal-50"
-                          : "border-gray-200 hover:border-gray-300"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="shippingMethod"
-                        value={method.id}
-                        checked={selected}
-                        onChange={() => setShippingMethod(method.id)}
-                        className="mt-1 accent-teal-600"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-gray-900 text-sm">
-                            {method.title}
-                          </span>
-                          <span className="text-sm font-bold text-teal-600 whitespace-nowrap">
-                            {method.id === "COURIER"
-                              ? "تماس بگیرید"
-                              : `${formatPrice(method.costToman)} تومان`}
-                          </span>
-                        </div>
-                        <p className="text-xs text-gray-500 mt-1">
-                          {method.description}
-                        </p>
-                        {method.id === "COURIER" && (
-                          <p className="text-xs text-gray-600 mt-2 bg-amber-50 border border-amber-200 rounded-lg p-2">
-                            فقط برای <span className="font-semibold">تهران و شهر کرج</span> — برای
-                            هماهنگی با شماره{" "}
-                            <a
-                              href={`tel:${COURIER_PHONE}`}
-                              dir="ltr"
-                              className="font-bold text-teal-700 hover:underline"
-                            >
-                              {COURIER_PHONE_FA}
-                            </a>{" "}
-                            تماس بگیرید
-                          </p>
-                        )}
-                      </div>
-                    </label>
-                  );
-                })}
+              <div className="flex justify-between text-gray-600">
+                <span>قیمت کالاها ({getTotalItems()} محصول):</span>
+                <span>{formatPrice(itemsTotal)} ریال</span>
               </div>
 
-              <h2 className="text-xl font-bold text-gray-900 mb-4">
-                خلاصه سفارش
-              </h2>
-
-              <div className="space-y-3 border-b border-gray-200 pb-4">
-                <div className="flex justify-between text-gray-600">
-                  <span>قیمت کل ({getTotalItems()} محصول):</span>
-                  <span>{formatPrice(itemsTotal)} تومان</span>
-                </div>
-                <div className="flex justify-between text-gray-600">
-                  <span>هزینه ارسال:</span>
-                  <span className={shippingMethod === "COURIER" ? "text-gray-600" : "text-teal-600"}>
-                    {shippingMethod === "COURIER"
-                      ? "پس از هماهنگی تلفنی"
-                      : `${formatPrice(shippingCost)} تومان`}
-                  </span>
-                </div>
+              <div className="flex justify-between text-gray-600 text-sm border-t border-gray-100 pt-3">
+                <span>هزینه ارسال:</span>
+                <span className="text-teal-600">در مرحله بعد انتخاب می‌شود</span>
               </div>
 
-              <div className="flex justify-between mt-4 pt-2">
+              <p className="text-xs text-gray-500 leading-relaxed">
+                اگر مجموع خرید شما بالای {formatPrice(FREE_SHIPPING_THRESHOLD_TOMAN)}{" "}
+                ریال باشد، هزینه ارسال رایگان می‌شود (در مرحله بعد به‌صورت خودکار اعمال
+                می‌شود).
+              </p>
+
+              <div className="flex justify-between pt-2 border-t border-gray-200">
                 <span className="text-lg font-bold text-gray-900">مبلغ قابل پرداخت:</span>
                 <span className="text-2xl font-bold text-teal-600">
-                  {formatPrice(totalAmount)} تومان
+                  {formatPrice(itemsTotal)} ریال
                 </span>
               </div>
-              
-              {paymentError && (
-                <p className="mt-4 text-sm text-red-500 bg-red-50 rounded-lg p-3">
-                  {paymentError}
-                </p>
-              )}
 
               <button
                 onClick={handleCheckout}
-                disabled={isProcessing}
-                className="w-full mt-6 bg-teal-600 text-white py-3 rounded-xl font-semibold hover:bg-teal-700 transition active:scale-95 disabled:opacity-60 disabled:active:scale-100 flex items-center justify-center gap-2"
+                className="w-full flex items-center justify-center gap-2 bg-teal-600 text-white py-3 rounded-xl font-semibold hover:bg-teal-700 transition active:scale-95"
               >
-                {isProcessing ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    در حال اتصال به درگاه پرداخت...
-                  </>
-                ) : (
-                  "ادامه فرآیند خرید"
-                )}
+                ادامه فرایند خرید
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5-5 5M6 12h12" />
+                </svg>
               </button>
-              
+
               <Link
                 href="/products"
-                className="w-full mt-3 inline-block text-center text-teal-600 hover:text-teal-700 transition text-sm"
+                className="w-full inline-block text-center text-teal-600 hover:text-teal-700 transition text-sm"
               >
                 ← ادامه خرید محصولات دیگر
               </Link>
